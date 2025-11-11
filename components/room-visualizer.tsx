@@ -132,8 +132,8 @@ export default function RoomVisualizer() {
         </div>
       </div>
 
-      {/* Right Sidebar - Product Details */}
-      <div className="w-72 bg-card border-l border-border p-4 flex flex-col gap-4">
+  {/* Right Sidebar - Product Details (overlay) */}
+  <div className="absolute top-6 right-6 z-30 w-72 bg-card border border-border p-4 flex flex-col gap-4 rounded-lg shadow-lg overflow-hidden max-h-[calc(100vh-48px)]">
         {/* Color Swatch */}
         <div className="flex flex-col items-center gap-2">
           <div
@@ -175,8 +175,8 @@ export default function RoomVisualizer() {
           {t.moreInfo}
         </Button>
 
-        {/* Floor Options */}
-        <div className="flex-1 overflow-auto">
+  {/* Floor Options */}
+  <div className="flex-1 overflow-auto">
           <h3 className="text-sm font-medium mb-3">{t.otherOptions}</h3>
           <div className="space-y-2">
             {flooringOptions.map((option) => (
@@ -202,6 +202,17 @@ export default function RoomVisualizer() {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Bottom nav (dots/arrows) */}
+        <div className="mt-2 border-t border-border pt-3 flex items-center justify-center gap-6">
+          <button className="p-2 text-muted-foreground">
+            <ChevronRight className="h-5 w-5 transform -rotate-180" />
+          </button>
+          <div className="h-6 w-px bg-border" />
+          <button className="p-2 text-muted-foreground">
+            <ChevronRight className="h-5 w-5" />
+          </button>
         </div>
       </div>
     </div>
