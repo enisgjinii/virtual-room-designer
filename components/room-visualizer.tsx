@@ -49,9 +49,9 @@ export default function RoomVisualizer() {
   const [selectedRoom, setSelectedRoom] = useState<"livingRoom" | "bedroom" | "kitchen" | "bathroom">("livingRoom")
 
   return (
-    <div className="flex h-screen bg-background">
-      {/* Left Sidebar */}
-      <div className="w-64 bg-card border-r border-border flex flex-col h-fit">
+  <div className="flex h-screen bg-background relative">
+  {/* Left Sidebar (overlay) */}
+  <div className="absolute top-6 left-6 z-30 w-64 bg-card border border-border rounded-lg shadow-lg flex flex-col overflow-hidden">
         {/* Upload Section */}
         <Button className="h-14 rounded-none border-0 bg-primary text-primary-foreground hover:bg-primary/90 justify-start px-4 text-sm">
           <Camera className="mr-2 h-4 w-4" />
@@ -87,8 +87,8 @@ export default function RoomVisualizer() {
         </button>
       </div>
 
-      {/* Main Viewer */}
-      <div className="flex-1 relative">
+  {/* Main Viewer */}
+  <div className="flex-1 relative min-h-0 flex flex-col">
         {/* Toolbar */}
         <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 flex gap-2 bg-card rounded-lg shadow-lg p-2 border border-border">
           <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -112,7 +112,7 @@ export default function RoomVisualizer() {
 
         {/* Room Image with Floor Color Overlay */}
         <div
-          className="w-full h-full relative overflow-hidden"
+          className="flex-1 relative overflow-hidden"
           style={{
             backgroundImage: "url(/room.jpeg)",
             backgroundSize: "cover",
