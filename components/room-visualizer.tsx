@@ -993,17 +993,6 @@ export default function RoomVisualizer() {
                 {autoRotate ? t.on : t.off}
               </Button>
             </div>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => {
-                saveCurrentTexture()
-                setMobileTab(null)
-              }}
-            >
-              <Clipboard className="h-4 w-4 mr-2" />
-              {t.saveTexture}
-            </Button>
           </div>
         </div>
       </div>
@@ -1150,16 +1139,6 @@ export default function RoomVisualizer() {
           </div>
         </div>
 
-        <div className="flex gap-2 mt-3">
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => saveCurrentTexture()}
-          >
-            <Clipboard className="h-4 w-4 mr-2" />
-            {t.saveTexture}
-          </Button>
-        </div>
       </div>
     </div>
   )
