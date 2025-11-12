@@ -1,7 +1,7 @@
 // Cleaned single-file implementation
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 
 type Mode = "solid" | "engineering"
@@ -15,6 +15,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	const [finishVariant, setFinishVariant] = useState<string | null>(null)
 	const [bevel, setBevel] = useState<string | null>(null)
 	const [brushing, setBrushing] = useState<string | null>(null)
+	const [rulerPosition, setRulerPosition] = useState<number>(120) // Default position at 120mm
+	const [isDragging, setIsDragging] = useState<boolean>(false)
+	const rulerRef = useRef<HTMLDivElement>(null)
 
 	const solidPatterns = ["Straight Plank", "Herringbone", "Chevron"]
 	const engineeringPatterns = ["Straight Plank", "Herringbone", "Chevron"]
@@ -50,6 +53,68 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		{ id: "with", label: "With Knots" },
 	]
 
+	// Ruler interaction handlers
+	const handleMouseDown = (e: React.MouseEvent) => {
+		setIsDragging(true)
+		updateRulerPosition(e)
+	}
+
+	const updateRulerPosition = (e: React.MouseEvent) => {
+		if (!rulerRef.current) return
+		
+		const rect = rulerRef.current.getBoundingClientRect()
+		const x = e.clientX - rect.left
+		const percentage = Math.max(0, Math.min(1, x / rect.width))
+		
+		// Specific positions: 100, 120, 150, 180
+		const positions = [100, 120, 150, 180]
+		const step = Math.round(percentage * 3) // 3 intervals for 4 positions
+		const newPosition = positions[Math.min(step, positions.length - 1)]
+		setRulerPosition(newPosition)
+	}
+
+	const handleMouseMove = (e: React.MouseEvent) => {
+		if (isDragging) {
+			updateRulerPosition(e)
+		}
+	}
+
+	const handleMouseUp = () => {
+		setIsDragging(false)
+	}
+
+	// Add global mouse event listeners when dragging
+	React.useEffect(() => {
+		const handleGlobalMouseMove = (e: MouseEvent) => {
+			if (isDragging) {
+				const rect = rulerRef.current?.getBoundingClientRect()
+				if (rect) {
+					const x = e.clientX - rect.left
+					const percentage = Math.max(0, Math.min(1, x / rect.width))
+					
+					// Specific positions: 100, 120, 150, 180
+					const positions = [100, 120, 150, 180]
+					const step = Math.round(percentage * 3) // 3 intervals for 4 positions
+					const newPosition = positions[Math.min(step, positions.length - 1)]
+					setRulerPosition(newPosition)
+				}
+			}
+		}
+
+		const handleGlobalMouseUp = () => {
+			setIsDragging(false)
+		}
+
+		if (isDragging) {
+			document.addEventListener('mousemove', handleGlobalMouseMove)
+			document.addEventListener('mouseup', handleGlobalMouseUp)
+			return () => {
+				document.removeEventListener('mousemove', handleGlobalMouseMove)
+				document.removeEventListener('mouseup', handleGlobalMouseUp)
+			}
+		}
+	}, [isDragging])
+
 	function resetSteps() {
 		setPattern(null)
 		setDimensions(null)
@@ -75,26 +140,62 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 				{/* Construction Type */}
 				<div className="space-y-2">
 					<p className="text-xs text-muted-foreground">Construction</p>
-					<div className="flex gap-2">
+					<div className="grid grid-cols-2 gap-4">
 						<button
 							onClick={() => { setMode("solid"); resetSteps() }}
-							className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
+							className={`p-4 rounded-lg border-2 transition-all duration-200 ${
 								mode === "solid"
-									? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+									? "bg-amber-500/10 border-amber-500 shadow-md"
 									: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
 							}`}
 						>
-							Solid
+							<div className="aspect-[4/3] mb-3 rounded overflow-hidden">
+								<img
+									src="/images/materials/parquet-massif.jpg"
+									alt="Solid Wood Flooring"
+									className="w-full h-full object-cover"
+								/>
+							</div>
+							<div className="text-center">
+								<div className={`text-sm font-medium ${
+									mode === "solid"
+										? "text-amber-700 dark:text-amber-400"
+										: "text-foreground"
+								}`}>
+									Solid
+								</div>
+								<div className="text-xs text-muted-foreground mt-1">
+									100% Solid Wood
+								</div>
+							</div>
 						</button>
 						<button
 							onClick={() => { setMode("engineering"); resetSteps() }}
-							className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
+							className={`p-4 rounded-lg border-2 transition-all duration-200 ${
 								mode === "engineering"
-									? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+									? "bg-amber-500/10 border-amber-500 shadow-md"
 									: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
 							}`}
 						>
-							Engineering
+							<div className="aspect-[4/3] mb-3 rounded overflow-hidden">
+								<img
+									src="/images/materials/contrecolles.jpg"
+									alt="Engineered Wood Flooring"
+									className="w-full h-full object-cover"
+								/>
+							</div>
+							<div className="text-center">
+								<div className={`text-sm font-medium ${
+									mode === "engineering"
+										? "text-amber-700 dark:text-amber-400"
+										: "text-foreground"
+								}`}>
+									Engineering
+								</div>
+								<div className="text-xs text-muted-foreground mt-1">
+									Multi-layer Construction
+								</div>
+							</div>
 						</button>
 					</div>
 				</div>
@@ -104,20 +205,52 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{/* Pattern */}
 						<div className="space-y-2">
 							<p className="text-xs text-muted-foreground">Pattern</p>
-							<div className="flex gap-2 flex-wrap">
-								{(mode === "solid" ? solidPatterns : engineeringPatterns).map((p) => (
-									<button
-										key={p}
-										onClick={() => setPattern(p)}
-										className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-											pattern === p
-												? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-												: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-										}`}
-									>
-										{p}
-									</button>
-								))}
+							<div className="grid grid-cols-3 gap-3">
+								{(mode === "solid" ? solidPatterns : engineeringPatterns).map((p) => {
+									const getPatternImage = (pattern: string) => {
+										switch (pattern) {
+											case "Chevron":
+												return "/images/materials/222-DSC06838.jpg";
+											case "Herringbone":
+												return "/images/materials/238-DSC06805.jpg";
+											default:
+												return null;
+										}
+									};
+
+									const patternImage = getPatternImage(p);
+
+									return (
+										<button
+											key={p}
+											onClick={() => setPattern(p)}
+											className={`p-3 rounded-lg border-2 transition-all duration-200 ${
+												pattern === p
+													? "bg-amber-500/10 border-amber-500 shadow-md"
+													: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+											}`}
+										>
+											{patternImage && (
+												<div className="aspect-square mb-2 rounded overflow-hidden">
+													<img
+														src={patternImage}
+														alt={`${p} Pattern`}
+														className="w-full h-full object-cover"
+													/>
+												</div>
+											)}
+											<div className="text-center">
+												<div className={`text-xs font-medium ${
+													pattern === p
+														? "text-amber-700 dark:text-amber-400"
+														: "text-foreground"
+												}`}>
+													{p}
+												</div>
+											</div>
+										</button>
+									);
+								})}
 							</div>
 						</div>
 
@@ -125,6 +258,76 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Dimensions</p>
+								
+								{/* Ruler Visualization */}
+								<div className="bg-muted/30 rounded-lg p-3 border">
+									<div className="text-center mb-2">
+										<span className="text-xs font-medium text-muted-foreground">Interactive Ruler (mm)</span>
+									</div>
+									<div className="relative">
+										{/* Ruler container */}
+										<div 
+											ref={rulerRef}
+											className="relative cursor-pointer select-none"
+											onMouseDown={handleMouseDown}
+											onMouseMove={handleMouseMove}
+											onMouseUp={handleMouseUp}
+											style={{ height: '60px' }}
+										>
+											{/* Main ruler line */}
+											<div className="h-1 bg-amber-600 rounded-full mb-1 absolute top-8 left-0 right-0"></div>
+											
+											{/* Measurement marks */}
+											<div className="flex justify-between text-[8px] text-muted-foreground absolute top-0 left-0 right-0">
+												<span>100</span>
+												<span>120</span>
+												<span>150</span>
+												<span>180</span>
+											</div>
+											
+											{/* Tick marks */}
+											<div className="flex justify-between relative absolute top-8 left-0 right-0">
+												{Array.from({ length: 4 }, (_, i) => (
+													<div key={i} className="flex flex-col items-center">
+														<div className="w-px h-3 bg-amber-600"></div>
+													</div>
+												))}
+											</div>
+											
+											{/* Draggable marker */}
+											<div 
+												className="absolute top-2 w-1 h-8 bg-amber-500 rounded-full cursor-move shadow-lg transition-all duration-100 hover:bg-amber-400"
+												style={{ 
+													left: `${((rulerPosition - 100) / 80) * 100}%`,
+													transform: 'translateX(-50%)'
+												}}
+											>
+												{/* Marker pointer */}
+												<div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-b-3 border-transparent border-b-amber-500"></div>
+											</div>
+										</div>
+										
+										{/* Current measurement display */}
+										<div className="mt-12 text-center">
+											<div className="text-sm font-medium text-amber-700 dark:text-amber-400">
+												{rulerPosition} mm
+											</div>
+											<div className="text-xs text-muted-foreground">
+												Drag to select: 100, 120, 150, 180mm
+											</div>
+										</div>
+										
+										{/* Selected dimension indicator */}
+										{dimensions && (
+											<div className="mt-2 text-center">
+												<div className="text-xs font-medium text-foreground">
+													Selected: {dimensions}
+												</div>
+											</div>
+										)}
+									</div>
+								</div>
+								
 								<div className="grid grid-cols-2 gap-2">
 									{mode === "solid" && pattern === "Straight Plank" && (
 										straightPlankDimensionsSolid.map((d) => (
