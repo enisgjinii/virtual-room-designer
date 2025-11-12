@@ -2,21 +2,29 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { X, User, Mail, Phone, Loader2, Package, Clipboard } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { User, Mail, Phone, Loader2, Package, Clipboard } from "lucide-react"
 import { useLanguage } from "@/lib/language-context"
 
 interface ContactModalProps {
+  open: boolean
   onClose: () => void
   onSubmit: (data: { name: string; email: string; phone: string }) => Promise<void>
   type: "order" | "quote"
   isSubmitting: boolean
 }
 
-export function ContactModal({ onClose, onSubmit, type, isSubmitting }: ContactModalProps) {
-  const { t } = useLanguage()
+export function ContactModal({ open, onClose, onSubmit, type, isSubmitting }: ContactModalProps) {
+  const { t, language } = useLanguage()
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -72,52 +80,32 @@ export function ContactModal({ onClose, onSubmit, type, isSubmitting }: ContactM
     }
   }
 
-  const { language } = useLanguage()
   const isOrder = type === "order"
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <Card className="w-full max-w-md bg-card border-2 border-border shadow-2xl animate-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className={`relative px-6 py-5 border-b border-border ${
-          isOrder 
-            ? "bg-gradient-to-r from-teal-500/10 to-teal-600/10" 
-            : "bg-gradient-to-r from-amber-500/10 to-amber-600/10"
-        }`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {isOrder ? (
-                <div className="p-2 bg-teal-500/20 rounded-lg">
-                  <Package className="h-6 w-6 text-teal-600 dark:text-teal-400" />
-                </div>
-              ) : (
-                <div className="p-2 bg-amber-500/20 rounded-lg">
-                  <Clipboard className="h-6 w-6 text-amber-600 dark:text-amber-400" />
-                </div>
-              )}
-              <div>
-                <h2 className="text-xl font-bold text-foreground">
-                  {isOrder ? t.orderNow : t.submitRequest}
-                </h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  {t.contactDesc}
-                </p>
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <div className="flex items-center gap-3 mb-2">
+            {isOrder ? (
+              <div className="p-2 bg-teal-500/20 rounded-lg">
+                <Package className="h-6 w-6 text-teal-600 dark:text-teal-400" />
               </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="rounded-full hover:bg-muted"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            ) : (
+              <div className="p-2 bg-amber-500/20 rounded-lg">
+                <Clipboard className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+              </div>
+            )}
+            <DialogTitle className="text-xl">
+              {isOrder ? t.orderNow : t.submitRequest}
+            </DialogTitle>
           </div>
-        </div>
+          <DialogDescription>
+            {t.contactDesc}
+          </DialogDescription>
+        </DialogHeader>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name Field */}
           <div className="space-y-2">
             <Label htmlFor="name" className="flex items-center gap-2 text-sm font-semibold">
@@ -205,50 +193,49 @@ export function ContactModal({ onClose, onSubmit, type, isSubmitting }: ContactM
             </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-2">
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
               disabled={isSubmitting}
-              className="flex-1 h-11 text-base font-semibold"
+              className="flex-1 sm:flex-none"
             >
               {t.close}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className={`flex-1 h-11 text-base font-semibold ${
+              className={`flex-1 sm:flex-none ${
                 isOrder
-                  ? "bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg"
-                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg"
+                  ? "bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white"
+                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white"
               }`}
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   {t.sending}
                 </>
               ) : (
                 <>
                   {isOrder ? (
                     <>
-                      <Package className="h-5 w-5 mr-2" />
+                      <Package className="h-4 w-4 mr-2" />
                       {t.orderNow}
                     </>
                   ) : (
                     <>
-                      <Clipboard className="h-5 w-5 mr-2" />
+                      <Clipboard className="h-4 w-4 mr-2" />
                       {t.submitRequest}
                     </>
                   )}
                 </>
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
-      </Card>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }

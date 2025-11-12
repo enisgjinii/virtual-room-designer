@@ -1480,14 +1480,13 @@ export default function RoomVisualizer() {
       </div>
 
       {/* Contact Modal */}
-      {showContactModal && (
-        <ContactModal
-          onClose={() => setShowContactModal(false)}
-          onSubmit={modalType === "order" ? submitOrder : submitQuoteRequest}
-          type={modalType}
-          isSubmitting={isSubmitting}
-        />
-      )}
+      <ContactModal
+        open={showContactModal}
+        onClose={() => setShowContactModal(false)}
+        onSubmit={modalType === "order" ? submitOrder : submitQuoteRequest}
+        type={modalType}
+        isSubmitting={isSubmitting}
+      />
     </div>
   )
 }
