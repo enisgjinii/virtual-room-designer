@@ -233,7 +233,8 @@ export default function RoomVisualizer() {
   // Auto-lock to Modern_Living_Room_Planks_0 for all texture/color changes
   const [selectedMesh, setSelectedMesh] = useState<string | null>("Modern_Living_Room_Planks_0")
   const [showDebugPanel, setShowDebugPanel] = useState(false)
-  const [showGrid, setShowGrid] = useState(false)
+  // grid option removed per user request (deterministic UI)
+  const [autoRotate, setAutoRotate] = useState(false)
   const [meshListExpanded, setMeshListExpanded] = useState(true)
   const [hiddenMeshes, setHiddenMeshes] = useState<Set<string>>(new Set())
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
@@ -242,6 +243,8 @@ export default function RoomVisualizer() {
   const [exposure, setExposure] = useState<number>(0.25)
   const [randomTextureSet, setRandomTextureSet] = useState<string[]>([])
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
+  // mobile UI: which bottom tab is active (null means none)
+  const [mobileTab, setMobileTab] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -307,6 +310,20 @@ export default function RoomVisualizer() {
     "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_18.jpeg",
     "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_19.jpeg",
     "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_20.jpeg",
+  ]
+
+  // Small color palette used for manual selection and for randomize fallback
+  const COLOR_PALETTE = [
+    "#ffffff",
+    "#f5f5f5",
+    "#e5ddd1",
+    "#c4b5a0",
+    "#a78b6e",
+    "#6b5448",
+    "#333333",
+    "#000000",
+    "#ec008c",
+    "#00aaff",
   ]
 
   const randomizeFloorAppearance = () => {
@@ -769,6 +786,7 @@ export default function RoomVisualizer() {
         <button
           className="h-14 border-b border-border hover:bg-accent transition-colors flex items-center px-4 text-left"
           onClick={() => randomizeFloorAppearance()}
+          title="Randomize flooring (color-only or color + textures)"
         >
           <Shuffle className="mr-2 h-4 w-4 text-primary" />
           <div className="flex-1">
@@ -778,7 +796,7 @@ export default function RoomVisualizer() {
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
 
-        <button className="h-14 border-b border-border hover:bg-accent transition-colors flex items-center px-4 text-left">
+        <button className="h-14 border-b border-border hover:bg-accent transition-colors flex items-center px-4 text-left" title="Choose a room preset">
           <Grid3x3 className="mr-2 h-4 w-4 text-primary" />
           <div className="flex-1">
             <div className="text-sm font-medium">{t.chooseRoom}</div>
@@ -787,27 +805,164 @@ export default function RoomVisualizer() {
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
       </div>
+      {/* Mobile bottom navigation (only visible on small screens) */}
+      <div className="md:hidden fixed bottom-4 left-4 right-4 z-40 flex items-center justify-between bg-card border border-border rounded-lg p-2 shadow-lg">
+        <Button
+          variant={mobileTab === "editor" ? "default" : "ghost"}
+          size="icon"
+          className="h-10 w-10"
+          onClick={() => setMobileTab(mobileTab === "editor" ? null : "editor")}
+          title="Open editor"
+          aria-label="Editor"
+        >
+          <List className="h-4 w-4" />
+          <span className="sr-only">Editor</span>
+        </Button>
+
+        <Button
+          variant={autoRotate ? "default" : "ghost"}
+          size="icon"
+          className="h-10 w-10"
+          onClick={() => {
+            setAutoRotate(!autoRotate)
+            setMobileTab("camera")
+          }}
+          title={autoRotate ? "Disable auto-rotate" : "Enable auto-rotate"}
+          aria-label="Auto-rotate"
+        >
+          <RotateCcw className="h-4 w-4" />
+          <span className="sr-only">Auto-rotate</span>
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10"
+          onClick={() => {
+            randomizeFloorAppearance()
+            setMobileTab("randomize")
+          }}
+          title="Randomize floor"
+          aria-label="Randomize"
+        >
+          <Shuffle className="h-4 w-4" />
+          <span className="sr-only">Randomize</span>
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10"
+          onClick={() => saveCurrentTexture()}
+          title="Save current texture"
+          aria-label="Save texture"
+        >
+          <Clipboard className="h-4 w-4" />
+          <span className="sr-only">Save</span>
+        </Button>
+      </div>
+
+      {/* overlay when mobile sheet is open to allow tapping outside to close */}
+      {mobileTab === "editor" && <div className="md:hidden fixed inset-0 z-30 bg-black/40" onClick={() => setMobileTab(null)} />}
+
+      {/* Mobile editor sheet - appears above the bottom nav when Editor tab is active */}
+      <div
+        className={`md:hidden fixed bottom-20 left-4 right-4 z-40 bg-card border border-border p-3 rounded-lg shadow-lg max-h-[50vh] overflow-auto transform transition-transform duration-300 ease-out ${
+          mobileTab === "editor" ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+        aria-hidden={mobileTab !== "editor"}
+      >
+        <Card className="p-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-sm font-medium mb-2">Editing Planks Texture</div>
+              <div className="text-xs font-mono bg-background/50 p-2 rounded truncate">Modern_Living_Room_Planks_0</div>
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)} title="Close editor" aria-label="Close editor">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="mt-3">
+            <div className="text-xs font-medium mb-2">Colors</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {COLOR_PALETTE.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => applyColorToSelectedMesh(c)}
+                  title={c}
+                  aria-label={`Choose color ${c}`}
+                  className={`h-7 w-7 rounded border transition-shadow flex-shrink-0 ${
+                    selectedColor === c ? "ring-2 ring-offset-1 ring-primary" : ""
+                  }`}
+                  style={{ background: c }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <div className="text-xs font-medium mb-2">Textures</div>
+            <div className="grid grid-cols-1 gap-1 max-h-48 overflow-auto text-xs font-mono">
+              {TEXTURE_FILENAMES.map((fn) => {
+                const isSelected = selectedTexture === fn
+                return (
+                  <div
+                    key={fn}
+                    title={fn}
+                    className={`flex items-center gap-2 truncate cursor-pointer hover:bg-muted/50 p-1 rounded ${
+                      isSelected ? "bg-primary/10 border-l-2 border-primary" : ""
+                    }`}
+                    onClick={() => applyTextureToSelectedMesh(fn)}
+                  >
+                    <img
+                      src={`/textures/${encodeURIComponent(fn)}`}
+                      alt={fn}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-8 w-12 object-cover rounded flex-shrink-0"
+                      onError={(e) => {
+                        ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
+                      }}
+                    />
+                    <div className="flex-1 truncate">{fn}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="flex gap-2 mt-3">
+            <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full h-10" title="Download currently applied texture">
+              Save texture
+            </Button>
+          </div>
+        </Card>
+      </div>
 
       <div className="flex-1 relative min-h-0 flex flex-col">
   <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 flex gap-2 bg-card rounded-lg shadow-lg p-2 border border-border">
-          <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowDebugPanel(!showDebugPanel)}>
+          <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowDebugPanel(!showDebugPanel)} title="Toggle meshes debug panel">
             <List className="h-4 w-4" />
           </Button>
-          <Button
-            variant={showGrid ? "default" : "ghost"}
-            size="icon"
-            className="h-9 w-9"
-            onClick={() => setShowGrid(!showGrid)}
-          >
-            <Grid3x3 className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9">
+          {/* grid button removed */}
+          <Button variant="ghost" size="icon" className="h-9 w-9" title="Reset camera">
             <Camera className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9">
+          <Button variant="ghost" size="icon" className="h-9 w-9" title="Share scene">
             <Share2 className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9">
+          <Button variant="ghost" size="icon" className="h-9 w-9" title="Recenter / rotate camera">
+            <RotateCcw className="h-4 w-4" />
+          </Button>
+          {/* Auto-rotate control (desktop only) */}
+          <Button
+            variant={autoRotate ? "default" : "ghost"}
+            size="icon"
+            className="hidden md:inline-flex h-9 w-9"
+            onClick={() => setAutoRotate(!autoRotate)}
+            title={autoRotate ? "Disable auto-rotate" : "Enable auto-rotate"}
+          >
             <RotateCcw className="h-4 w-4" />
           </Button>
           <div className="h-6 w-px bg-border" />
@@ -864,8 +1019,10 @@ export default function RoomVisualizer() {
               // Prevent rotating under the model (don't allow polar angle > 90deg)
               minPolarAngle={0.1}
               maxPolarAngle={Math.PI / 2 - 0.02}
+              // auto-rotate can be toggled from the right-hand editor
+              autoRotate={autoRotate}
+              autoRotateSpeed={0.8}
             />
-            {showGrid && <gridHelper args={[20, 20, 0x888888, 0x444444]} />}
           </Canvas>
 
           {!modelUrl && (
@@ -970,33 +1127,63 @@ export default function RoomVisualizer() {
         </div>
       )}
 
-      <div className="absolute top-6 right-6 z-30 w-72 bg-card border border-border p-4 flex flex-col gap-4 rounded-lg shadow-lg overflow-hidden max-h-[calc(100vh-48px)]">
+      {/* Right sidebar hidden on small screens; mobile editor appears as a bottom sheet */}
+      <div className="absolute top-6 right-6 z-30 w-72 bg-card border border-border p-4 flex flex-col gap-4 rounded-lg shadow-lg overflow-hidden max-h-[calc(100vh-48px)] hidden md:block">
         <Card className="p-3">
           <div className="text-sm font-medium mb-2">Editing Planks Texture</div>
           <div className="text-xs font-mono bg-background/50 p-2 rounded truncate">Modern_Living_Room_Planks_0</div>
+            {/* Camera auto-rotate moved to top toolbar for desktop; mobile controls live in bottom nav */}
 
           <div className="mt-3">
             <div className="text-xs font-medium mb-2">Colors</div>
-            {/* intentionally left blank: only a header is shown per user request */}
+            <div className="mt-2 flex flex-wrap gap-2">
+              {COLOR_PALETTE.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => applyColorToSelectedMesh(c)}
+                  title={c}
+                  aria-label={`Choose color ${c}`}
+                  className={`h-7 w-7 rounded border transition-shadow flex-shrink-0 ${
+                    selectedColor === c ? "ring-2 ring-offset-1 ring-primary" : ""
+                  }`}
+                  style={{ background: c }}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="mt-3">
             <div className="text-xs font-medium mb-2">Textures</div>
             <div className="grid grid-cols-1 gap-1 max-h-64 overflow-auto text-xs font-mono">
-              {TEXTURE_FILENAMES.map((fn) => (
-                <div
-                  key={fn}
-                  className="truncate cursor-pointer hover:bg-muted/50 p-1 rounded"
-                  onClick={() => applyTextureToSelectedMesh(fn)}
-                >
-                  {fn}
-                </div>
-              ))}
+              {TEXTURE_FILENAMES.map((fn) => {
+                const isSelected = selectedTexture === fn
+                return (
+                  <div
+                    key={fn}
+                    title={fn}
+                    className={`flex items-center gap-2 truncate cursor-pointer hover:bg-muted/50 p-1 rounded ${
+                      isSelected ? "bg-primary/10 border-l-2 border-primary" : ""
+                    }`}
+                    onClick={() => applyTextureToSelectedMesh(fn)}
+                  >
+                    <img
+                      src={`/textures/${encodeURIComponent(fn)}`}
+                      alt={fn}
+                      className="h-8 w-12 object-cover rounded flex-shrink-0"
+                      onError={(e) => {
+                        // if the image fails to load, dim it slightly so the user still sees the filename
+                        ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
+                      }}
+                    />
+                    <div className="flex-1 truncate">{fn}</div>
+                  </div>
+                )
+              })}
             </div>
           </div>
 
           <div className="flex gap-2 mt-3">
-            <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full">
+            <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full" title="Download currently applied texture">
               Save texture
             </Button>
           </div>
