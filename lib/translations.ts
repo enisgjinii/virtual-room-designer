@@ -63,11 +63,10 @@ export const translations = {
     configurator: "Configurator",
     startConfiguration: "Start Configuration",
     // Steps
-    step: "Step",
-    of: "of",
-    next: "Next",
-    previous: "Previous",
-    finish: "Finish",
+  step: "Step",
+  of: "of",
+  next: "Next",
+  previous: "Previous",
     // Parquet Type
     chooseParquetType: "Choose Parquet Type",
     solid: "Solid",
@@ -249,11 +248,10 @@ export const translations = {
     configurator: "Configurateur",
     startConfiguration: "Démarrer la Configuration",
     // Steps
-    step: "Étape",
-    of: "sur",
-    next: "Suivant",
-    previous: "Précédent",
-    finish: "Terminer",
+  step: "Étape",
+  of: "sur",
+  next: "Suivant",
+  previous: "Précédent",
     // Parquet Type
     chooseParquetType: "Choisir le Type de Parquet",
     solid: "Massif",

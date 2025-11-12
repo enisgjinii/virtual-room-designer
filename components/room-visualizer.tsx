@@ -34,6 +34,7 @@ import { LanguageSelector } from "@/components/language-selector"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { ContactModal } from "@/components/contact-modal"
 import { ColorPreviewTooltip } from "@/components/color-preview-tooltip"
+import FlooringConfigurator from "@/components/flooring-configurator"
 import * as THREE from "three"
 
 // Preload models for faster loading
@@ -1450,12 +1451,23 @@ export default function RoomVisualizer() {
         <div className="overflow-y-auto overflow-x-visible h-full md:max-h-[calc(100vh-48px)] p-4 md:p-6 space-y-4 md:space-y-6 pb-24 md:pb-6 rounded-xl">
           
           {/* Header */}
-          <div className="space-y-2">
-            <h2 className="text-lg font-bold text-foreground">{t.editingPlanks}</h2>
-            <div className="text-xs font-mono bg-muted/50 px-3 py-2 rounded-lg truncate text-muted-foreground">
-              Modern_Living_Room_Planks_0
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-2 flex-1">
+              <h2 className="text-lg font-bold text-foreground">{t.editingPlanks}</h2>
+              <div className="text-xs font-mono bg-muted/50 px-3 py-2 rounded-lg truncate text-muted-foreground">
+                Modern_Living_Room_Planks_0
+              </div>
             </div>
           </div>
+
+          {/* Flooring Configurator Section */}
+          <FlooringConfigurator
+            inline
+            onApply={(result) => {
+              console.log("Configurator result:", result)
+              // Map result to application state if needed in future
+            }}
+          />
 
           {/* Materials Section */}
           <div className="space-y-3">
