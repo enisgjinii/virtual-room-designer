@@ -1,40 +1,86 @@
-export type ParquetType = "solid" | "engineering2" | "engineering3"
+export type ParquetType = "solid" | "engineering"
 export type PatternType = "straight" | "herringbone" | "chevron"
 export type KnotCategory = "without" | "some" | "with"
 export type FinishType = "raw" | "varnished" | "oiled"
+export type FinishColor = string
 export type BevelType = "4v" | "without"
 export type BrushingType = "brushed" | "without"
 
-export interface ParquetSize {
-  id: string
+export interface DimensionOption {
   width: number
-  length: number
-  thickness: number
-  label: string
+  lengths: number[]
 }
 
 export interface ParquetConfiguration {
   type: ParquetType | null
   pattern: PatternType | null
-  size: string | null
+  width: number | null
+  length: number | null
   knotCategory: KnotCategory | null
   finish: FinishType | null
+  finishColor: FinishColor | null
   bevel: BevelType | null
   brushing: BrushingType | null
 }
 
-export const PARQUET_SIZES: ParquetSize[] = [
-  { id: "small", width: 90, length: 600, thickness: 14, label: "90 x 600 x 14mm" },
-  { id: "medium", width: 120, length: 800, thickness: 15, label: "120 x 800 x 15mm" },
-  { id: "large", width: 140, length: 1000, thickness: 15, label: "140 x 1000 x 15mm" },
-  { id: "xlarge", width: 180, length: 1200, thickness: 18, label: "180 x 1200 x 18mm" },
-  { id: "xxlarge", width: 220, length: 1500, thickness: 20, label: "220 x 1500 x 20mm" },
+// Solid Flooring Dimensions
+export const SOLID_STRAIGHT_DIMENSIONS: DimensionOption[] = [
+  { width: 100, lengths: [400, 500, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000] },
+  { width: 120, lengths: [600, 800, 1000, 1200, 1400, 1600, 1800, 2000] },
+  { width: 150, lengths: [600, 800, 1000, 1200, 1400, 1600, 1800, 2000] },
+  { width: 180, lengths: [800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600] },
 ]
+
+export const SOLID_HERRINGBONE_DIMENSIONS: DimensionOption[] = [
+  { width: 70, lengths: [300, 350, 420, 500, 600, 800, 1000, 1200] },
+  { width: 100, lengths: [400, 500, 600, 800, 1000] },
+  { width: 120, lengths: [400, 500, 600, 800, 1000] },
+  { width: 150, lengths: [500, 600, 800, 1000] },
+]
+
+export const SOLID_CHEVRON_DIMENSIONS: DimensionOption[] = [
+  { width: 70, lengths: [430, 530, 730] },
+  { width: 100, lengths: [500, 600, 700, 900] },
+  { width: 120, lengths: [480, 580, 680, 880] },
+  { width: 150, lengths: [650, 850] },
+]
+
+// Engineering Flooring Dimensions
+export const ENGINEERING_STRAIGHT_DIMENSIONS: DimensionOption[] = [
+  { width: 120, lengths: [1200] },
+  { width: 150, lengths: [1330, 1800] },
+  { width: 190, lengths: [1800, 2000] },
+]
+
+export const ENGINEERING_HERRINGBONE_DIMENSIONS: DimensionOption[] = [
+  { width: 70, lengths: [490] },
+  { width: 100, lengths: [600] },
+  { width: 120, lengths: [600] },
+]
+
+export const ENGINEERING_CHEVRON_DIMENSIONS: DimensionOption[] = [
+  { width: 70, lengths: [410] },
+  { width: 100, lengths: [480] },
+  { width: 120, lengths: [600] },
+]
+
+// Finish Colors
+export const SOLID_FINISH_COLORS = {
+  raw: [],
+  varnished: ["Natural Varnish Mat", "Atacama", "Alabaster", "Karamel"],
+  oiled: ["Natural Oil Mat", "Atacama", "Alabaster", "Karamel"],
+}
+
+export const ENGINEERING_FINISH_COLORS = {
+  raw: [],
+  varnished: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"],
+  oiled: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"],
+}
 
 export const CONFIGURATOR_STEPS = [
   "type",
   "pattern",
-  "size",
+  "dimensions",
   "knots",
   "finish",
   "bevel",
@@ -43,4 +89,4 @@ export const CONFIGURATOR_STEPS = [
   "summary",
 ] as const
 
-export type ConfiguratorStep = typeof CONFIGURATOR_STEPS[number]
+export type ConfiguratorStep = (typeof CONFIGURATOR_STEPS)[number]

@@ -1373,7 +1373,8 @@ export default function RoomVisualizer() {
 
         <div className="flex-1 relative overflow-hidden bg-muted">
           {isModelLoading && <LoadingSpinner text={t.loadingModel} />}
-          <Canvas
+          <div className="absolute inset-0 md:right-[200px]">
+            <Canvas
             camera={{ position: [0, 2, 5], fov: 50 }}
             shadows
             onCreated={({ gl }) => {
@@ -1429,6 +1430,7 @@ export default function RoomVisualizer() {
               autoRotateSpeed={0.8}
             />
           </Canvas>
+          </div>
 
           {!modelUrl && (
             <div className="absolute inset-0 flex items-center justify-center bg-background/90 backdrop-blur-sm">
