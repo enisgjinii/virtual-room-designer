@@ -8,7 +8,7 @@ import { Canvas, useThree, useFrame } from "@react-three/fiber"
 import { OrbitControls, useGLTF, Environment, Center, Bounds } from "@react-three/drei"
 import {
   Camera,
-  RotateCcw,
+  RotateCw,
   Share2,
   Upload,
   Grid3x3,
@@ -119,6 +119,26 @@ function CameraConstraints({
   })
 
   return null
+}
+
+// Animated wrapper that smoothly moves the model up when panel opens
+function AnimatedModelWrapper({ isPanelOpen, children }: { isPanelOpen: boolean; children: React.ReactNode }) {
+  const groupRef = useRef<THREE.Group>(null)
+  const targetY = useRef(0)
+
+  useEffect(() => {
+    // When panel opens, move model up more (increased from 0.8 to 1.5)
+    targetY.current = isPanelOpen ? 1.5 : 0
+  }, [isPanelOpen])
+
+  useFrame(() => {
+    if (groupRef.current) {
+      // Smooth lerp animation
+      groupRef.current.position.y += (targetY.current - groupRef.current.position.y) * 0.1
+    }
+  })
+
+  return <group ref={groupRef}>{children}</group>
 }
 
 // Loading spinner component for 3D model
@@ -277,7 +297,9 @@ export default function RoomVisualizer() {
   const [randomTextureSet, setRandomTextureSet] = useState<string[]>([])
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
   // mobile UI: which bottom tab is active (null means none)
-  const [mobileTab, setMobileTab] = useState<string | null>(null)
+  const [mobileTab, setMobileTab] = useState<"design" | "appearance" | "checkout" | null>(null)
+  // nested tab for appearance panel (colors or textures)
+  const [appearanceTab, setAppearanceTab] = useState<"colors" | "textures">("colors")
   // Loading state for 3D model
   const [isModelLoading, setIsModelLoading] = useState(true)
   const [showContactModal, setShowContactModal] = useState(false)
@@ -1014,150 +1036,322 @@ export default function RoomVisualizer() {
 
       {/* Bottom navigation bar - mobile and tablet only */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border shadow-lg">
-        <div className="flex items-center justify-around p-2 pb-safe">
+        <div className="grid grid-cols-3 gap-1 p-2 pb-safe">
           <button
-            className={`flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors ${
-              mobileTab === "colors" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
+              mobileTab === "design" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
-            onClick={() => setMobileTab(mobileTab === "colors" ? null : "colors")}
+            onClick={() => setMobileTab(mobileTab === "design" ? null : "design")}
+          >
+            <Layers className="h-5 w-5" />
+            <span className="text-[10px] font-medium">Design</span>
+          </button>
+
+          <button
+            className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
+              mobileTab === "appearance" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            }`}
+            onClick={() => setMobileTab(mobileTab === "appearance" ? null : "appearance")}
           >
             <Palette className="h-5 w-5" />
-            <span className="text-xs font-medium">{t.colors}</span>
+            <span className="text-[10px] font-medium">Style</span>
           </button>
 
           <button
-            className={`flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors ${
-              mobileTab === "textures" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
+              mobileTab === "checkout" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
-            onClick={() => setMobileTab(mobileTab === "textures" ? null : "textures")}
+            onClick={() => setMobileTab(mobileTab === "checkout" ? null : "checkout")}
           >
-            <ImageIcon className="h-5 w-5" />
-            <span className="text-xs font-medium">{t.textures}</span>
+            <Package className="h-5 w-5" />
+            <span className="text-[10px] font-medium">Order</span>
           </button>
-
-          <button
-            className={`flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-colors ${
-              mobileTab === "settings" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-            onClick={() => setMobileTab(mobileTab === "settings" ? null : "settings")}
-          >
-            <Settings className="h-5 w-5" />
-            <span className="text-xs font-medium">{t.settings}</span>
-          </button>
-
-
         </div>
       </div>
 
-      {/* Overlay when panel is open - mobile/tablet only */}
-      {mobileTab && <div className="lg:hidden fixed inset-0 z-30 bg-black/50" onClick={() => setMobileTab(null)} />}
 
-      {/* Colors Panel - mobile/tablet only */}
+
+      {/* Design Panel - Materials & Thickness - mobile/tablet only */}
       <div
         className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
-          mobileTab === "colors" ? "translate-y-0" : "translate-y-full"
+          mobileTab === "design" ? "translate-y-0" : "translate-y-full"
         }`}
       >
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">{t.chooseColor}</h3>
+        <div className="p-4 space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold">Design Options</h3>
             <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
               <X className="h-5 w-5" />
             </Button>
           </div>
-          <div className="grid grid-cols-5 gap-3">
-            {COLOR_PALETTE.map((c) => (
-              <button
-                key={c}
-                onClick={() => {
-                  applyColorToSelectedMesh(c)
-                  setMobileTab(null)
-                }}
-                className={`h-14 w-14 rounded-lg border-2 transition-all ${
-                  selectedColor === c ? "ring-4 ring-primary ring-offset-2 scale-110" : "hover:scale-105"
-                }`}
-                style={{ background: c }}
-                aria-label={`Color ${c}`}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
 
-      {/* Textures Panel - mobile/tablet only */}
-      <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
-          mobileTab === "textures" ? "translate-y-0" : "translate-y-full"
-        }`}
-      >
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">{t.chooseTexture}</h3>
-            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
-              <X className="h-5 w-5" />
-            </Button>
+          {/* Materials Section */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-bold text-foreground">{t.materials}</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {MATERIALS.map((material) => {
+                const isSelected = selectedMaterial === material.id
+                const Icon = material.icon
+                return (
+                  <button
+                    key={material.id}
+                    onClick={() => setSelectedMaterial(material.id)}
+                    className={`flex items-center gap-2 px-3 py-3 rounded-lg border-2 transition-all text-sm font-medium ${
+                      isSelected
+                        ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+                        : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="truncate">{String(t[material.nameKey as keyof typeof t])}</span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            {TEXTURE_FILENAMES.map((fn) => {
-              const isSelected = selectedTexture === fn
-              const displayName = TEXTURE_NAMES[fn] || `Texture ${fn.split('_').pop()?.split('.')[0] || fn}`
-              return (
-                <div
-                  key={fn}
-                  className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 cursor-pointer transition-all ${
-                    isSelected ? "border-primary bg-primary/10 scale-105" : "border-border hover:border-primary/50"
-                  }`}
-                  onClick={() => {
-                    applyTextureToSelectedMesh(fn)
-                    setMobileTab(null)
-                  }}
-                >
-                  <img
-                    src={`/textures/${encodeURIComponent(fn)}`}
-                    alt={displayName}
-                    loading="lazy"
-                    className="h-20 w-full object-cover rounded"
-                    onError={(e) => {
-                      ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
-                    }}
-                  />
-                  <span className="text-xs text-center font-medium">{displayName}</span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
 
-      {/* Settings Panel - mobile/tablet only */}
-      <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
-          mobileTab === "settings" ? "translate-y-0" : "translate-y-full"
-        }`}
-      >
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">{t.settings}</h3>
-            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-              <span className="text-sm font-medium">{t.autoRotate}</span>
-              <Button
-                variant={autoRotate ? "default" : "outline"}
-                size="sm"
-                onClick={() => setAutoRotate(!autoRotate)}
-              >
-                {autoRotate ? t.on : t.off}
-              </Button>
+          {/* Thickness Section */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-bold text-foreground">{t.materialThickness}</h4>
+            <div className="grid grid-cols-1 gap-2">
+              {THICKNESSES.map((thickness) => {
+                const isSelected = selectedThickness === thickness.id
+                const Icon = thickness.icon
+                return (
+                  <button
+                    key={thickness.id}
+                    onClick={() => setSelectedThickness(thickness.id)}
+                    className={`flex items-center gap-2 px-4 py-3 rounded-lg border-2 transition-all text-sm font-medium ${
+                      isSelected
+                        ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+                        : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="text-left">{String(t[thickness.nameKey as keyof typeof t])}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>
       </div>
 
+      {/* Appearance Panel - Colors & Textures - mobile/tablet only */}
+      <div
+        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
+          mobileTab === "appearance" ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold">Style & Appearance</h3>
+            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
 
+          {/* Nested Tabs */}
+          <div className="flex gap-2 bg-muted p-1 rounded-lg">
+            <button
+              onClick={() => setAppearanceTab("colors")}
+              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-md transition-all font-medium text-sm ${
+                appearanceTab === "colors"
+                  ? "bg-background shadow-sm text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Palette className="h-4 w-4" />
+              {t.colors}
+            </button>
+            <button
+              onClick={() => setAppearanceTab("textures")}
+              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-md transition-all font-medium text-sm ${
+                appearanceTab === "textures"
+                  ? "bg-background shadow-sm text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <ImageIcon className="h-4 w-4" />
+              {t.textures}
+            </button>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="flex gap-2">
+            <Button
+              onClick={() => randomizeFloorAppearance()}
+              size="sm"
+              className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+            >
+              <Shuffle className="h-4 w-4 mr-1" />
+              Randomize
+            </Button>
+            <Button
+              onClick={() => applyRandomTexture()}
+              size="sm"
+              variant="outline"
+              className="flex-1"
+            >
+              <ImageIcon className="h-4 w-4 mr-1" />
+              Random
+            </Button>
+          </div>
+
+          {/* Colors Tab Content */}
+          {appearanceTab === "colors" && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                {COLOR_OPTIONS.map((color) => {
+                  const isSelected = selectedColor === color.id
+                  const colorName = String(t[color.nameKey as keyof typeof t])
+                  return (
+                    <button
+                      key={color.id}
+                      onClick={() => applyColorToSelectedMesh(color.id)}
+                      className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg border-2 transition-all ${
+                        isSelected
+                          ? "border-primary bg-primary/10 shadow-md"
+                          : "border-border hover:border-primary/50 hover:bg-muted/50"
+                      }`}
+                    >
+                      {color.bestseller && (
+                        <div className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm z-10">
+                          ★
+                        </div>
+                      )}
+                      <div
+                        className="h-8 w-8 rounded-lg border-2 border-border flex-shrink-0"
+                        style={{ backgroundColor: color.id }}
+                      />
+                      <div className="flex-1 text-left">
+                        <div className="text-xs font-semibold truncate">{colorName}</div>
+                      </div>
+                      {isSelected && (
+                        <div className="h-2.5 w-2.5 rounded-full bg-primary flex-shrink-0" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Textures Tab Content */}
+          {appearanceTab === "textures" && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-2">
+                {TEXTURE_FILENAMES.map((fn) => {
+                  const isSelected = selectedTexture === fn
+                  return (
+                    <button
+                      key={fn}
+                      className={`relative aspect-square rounded-lg border-2 overflow-hidden transition-all ${
+                        isSelected ? "border-primary ring-2 ring-primary" : "border-border hover:border-primary/50"
+                      }`}
+                      onClick={() => applyTextureToSelectedMesh(fn)}
+                    >
+                      <img
+                        src={`/textures/${encodeURIComponent(fn)}`}
+                        alt="Texture"
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
+                        }}
+                      />
+                      {isSelected && (
+                        <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                          <div className="h-3 w-3 rounded-full bg-primary" />
+                        </div>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Checkout Panel - mobile/tablet only */}
+      <div
+        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
+          mobileTab === "checkout" ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="p-4">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold">{t.orderNow}</h3>
+            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+
+          {/* Promotional Banner */}
+          <div className="bg-gradient-to-r from-amber-400 to-amber-500 text-black px-4 py-3 rounded-lg text-center mb-4">
+            <div className="text-xs font-bold mb-1">
+              {t.saveUpTo}
+            </div>
+            <div className="flex items-center justify-center gap-2 text-sm font-bold">
+              <div className="bg-white/90 px-2 py-1 rounded">
+                <span className="text-lg">01</span>
+                <span className="text-xs ml-0.5">{t.days}</span>
+              </div>
+              <div className="bg-white/90 px-2 py-1 rounded">
+                <span className="text-lg">05</span>
+                <span className="text-xs ml-0.5">{t.hours}</span>
+              </div>
+              <div className="bg-white/90 px-2 py-1 rounded">
+                <span className="text-lg">23</span>
+                <span className="text-xs ml-0.5">{t.minutes}</span>
+              </div>
+              <div className="bg-white/90 px-2 py-1 rounded">
+                <span className="text-lg">43</span>
+                <span className="text-xs ml-0.5">{t.seconds}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Price Display */}
+          <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg mb-4">
+            <div className="text-center">
+              <div className="text-3xl font-bold mb-2">{calculatePrice().toLocaleString()} €</div>
+              <div className="text-xs opacity-80">
+                {t.freeDelivery}<br />
+                {t.deliveryTime}<br />
+                {t.taxIncluded}
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-2">
+            <Button
+              onClick={() => {
+                handleQuoteRequest()
+                setMobileTab(null)
+              }}
+              variant="outline"
+              className="w-full h-12 text-base font-semibold"
+            >
+              <Clipboard className="h-5 w-5 mr-2" />
+              {t.submitRequest}
+            </Button>
+            
+            <Button
+              onClick={() => {
+                handleOrder()
+                setMobileTab(null)
+              }}
+              className="w-full h-12 text-base font-semibold bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg"
+            >
+              <Package className="h-5 w-5 mr-2" />
+              {t.orderNow}
+            </Button>
+          </div>
+        </div>
+      </div>
 
       <div className="flex-1 relative min-h-0 flex flex-col pb-16 lg:pb-0">
         <div className="absolute top-4 md:top-6 left-1/2 -translate-x-1/2 z-10 flex gap-1 md:gap-2 bg-card rounded-lg shadow-lg p-1 md:p-2 border border-border">
@@ -1169,7 +1363,7 @@ export default function RoomVisualizer() {
             onClick={() => setAutoRotate(!autoRotate)}
             title={autoRotate ? t.autoRotate + " " + t.off : t.autoRotate + " " + t.on}
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCw className="h-4 w-4" />
           </Button>
           <div className="h-6 w-px bg-border" />
 
@@ -1204,16 +1398,18 @@ export default function RoomVisualizer() {
             <Suspense fallback={null}>
               {modelUrl && (
                 <Bounds fit clip margin={1.2}>
-                  <Center>
-                    <Model
-                      url={modelUrl}
-                      onMeshesExtracted={handleMeshesExtracted}
-                      selectedMesh={selectedMesh}
-                      onMeshClick={handleMeshClick}
-                      hiddenMeshes={hiddenMeshes}
-                      onLoadComplete={handleModelLoadComplete}
-                    />
-                  </Center>
+                  <AnimatedModelWrapper isPanelOpen={mobileTab !== null}>
+                    <Center>
+                      <Model
+                        url={modelUrl}
+                        onMeshesExtracted={handleMeshesExtracted}
+                        selectedMesh={selectedMesh}
+                        onMeshClick={handleMeshClick}
+                        hiddenMeshes={hiddenMeshes}
+                        onLoadComplete={handleModelLoadComplete}
+                      />
+                    </Center>
+                  </AnimatedModelWrapper>
                 </Bounds>
               )}
               {/* Use Environment without forcing a bright background; this keeps subtle IBL */}
