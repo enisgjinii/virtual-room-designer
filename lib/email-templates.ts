@@ -9,13 +9,21 @@ interface OrderTranslations {
   timestamp: string
   language: string
   configTitle: string
+  flooringTitle: string
+  materialsTitle: string
+  appearanceTitle: string
   type: string
   pattern: string
   size: string
   knots: string
   finish: string
+  finishVariant: string
   bevel: string
   brushing: string
+  material: string
+  color: string
+  thickness: string
+  texture: string
   nextStepsTitle: string
   action1: string
   action2: string
@@ -45,13 +53,21 @@ interface QuoteTranslations {
   email: string
   phone: string
   configTitle: string
+  flooringTitle: string
+  materialsTitle: string
+  appearanceTitle: string
   type: string
   pattern: string
   size: string
   knots: string
   finish: string
+  finishVariant: string
   bevel: string
   brushing: string
+  material: string
+  color: string
+  thickness: string
+  texture: string
   nextStepsTitle: string
   action1: string
   action2: string
@@ -76,14 +92,22 @@ const orderTranslations: Record<"en" | "fr", OrderTranslations> = {
     orderNumber: "Order Number",
     timestamp: "Received",
     language: "Customer Language",
-    configTitle: "Order Specifications",
-    type: "Parquet Type",
-    pattern: "Pattern Layout",
-    size: "Plank Size",
-    knots: "Knot Grade",
-    finish: "Surface Finish",
-    bevel: "Edge Bevel",
-    brushing: "Brushing Treatment",
+    configTitle: "Complete Configuration",
+    flooringTitle: "Flooring Specifications",
+    materialsTitle: "Material & Construction",
+    appearanceTitle: "Appearance & Finish",
+    type: "Construction Type",
+    pattern: "Pattern",
+    size: "Dimensions",
+    knots: "Knot Category",
+    finish: "Finish",
+    finishVariant: "Finish Variant",
+    bevel: "Bevel",
+    brushing: "Brushing",
+    material: "Material",
+    color: "Color",
+    thickness: "Thickness",
+    texture: "Texture",
     nextStepsTitle: "Required Actions",
     action1: "Review order specifications and verify feasibility",
     action2: "Calculate pricing and prepare detailed quote",
@@ -107,14 +131,22 @@ const orderTranslations: Record<"en" | "fr", OrderTranslations> = {
     orderNumber: "Numéro de Commande",
     timestamp: "Reçu le",
     language: "Langue du Client",
-    configTitle: "Spécifications de la Commande",
-    type: "Type de Parquet",
-    pattern: "Disposition",
-    size: "Taille des Lames",
-    knots: "Grade de Nœuds",
-    finish: "Finition de Surface",
+    configTitle: "Configuration Complète",
+    flooringTitle: "Spécifications du Plancher",
+    materialsTitle: "Matériau & Construction",
+    appearanceTitle: "Apparence & Finition",
+    type: "Type de Construction",
+    pattern: "Motif",
+    size: "Dimensions",
+    knots: "Catégorie de Nœuds",
+    finish: "Finition",
+    finishVariant: "Variante de Finition",
     bevel: "Chanfrein",
-    brushing: "Traitement de Brossage",
+    brushing: "Brossage",
+    material: "Matériau",
+    color: "Couleur",
+    thickness: "Épaisseur",
+    texture: "Texture",
     nextStepsTitle: "Actions Requises",
     action1: "Examiner les spécifications et vérifier la faisabilité",
     action2: "Calculer le prix et préparer un devis détaillé",
@@ -146,13 +178,21 @@ const quoteTranslations: Record<"en" | "fr", QuoteTranslations> = {
     email: "Email Address",
     phone: "Phone Number",
     configTitle: "Requested Specifications",
+    flooringTitle: "Flooring Specifications",
+    materialsTitle: "Material & Construction",
+    appearanceTitle: "Appearance & Finish",
     type: "Parquet Type",
     pattern: "Pattern Layout",
     size: "Plank Size",
     knots: "Knot Grade",
     finish: "Surface Finish",
+    finishVariant: "Finish Variant",
     bevel: "Edge Bevel",
     brushing: "Brushing Treatment",
+    material: "Material",
+    color: "Color",
+    thickness: "Thickness",
+    texture: "Texture",
     nextStepsTitle: "Required Actions",
     action1: "Review specifications and calculate pricing",
     action2: "Prepare detailed quote with material costs and timeline",
@@ -180,13 +220,21 @@ const quoteTranslations: Record<"en" | "fr", QuoteTranslations> = {
     email: "Adresse Email",
     phone: "Numéro de Téléphone",
     configTitle: "Spécifications Demandées",
+    flooringTitle: "Spécifications de Revêtement",
+    materialsTitle: "Matériau & Construction",
+    appearanceTitle: "Apparence & Finition",
     type: "Type de Parquet",
     pattern: "Disposition",
     size: "Taille des Lames",
     knots: "Grade de Nœuds",
     finish: "Finition de Surface",
+    finishVariant: "Variante de Finition",
     bevel: "Chanfrein",
     brushing: "Traitement de Brossage",
+    material: "Matériau",
+    color: "Couleur",
+    thickness: "Épaisseur",
+    texture: "Texture",
     nextStepsTitle: "Actions Requises",
     action1: "Examiner les spécifications et calculer le prix",
     action2: "Préparer un devis détaillé avec coûts et délais",
@@ -223,6 +271,18 @@ function generateConfigRow(label: string, value: string | undefined, isFirst: bo
         </table>
       </td>
     </tr>
+  `
+}
+
+// Helper function to generate styled configuration cards (like site buttons)
+function generateStyledConfigCard(label: string, value: string | undefined): string {
+  if (!value) return ''
+  
+  return `
+    <div style="display: inline-block; background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin: 4px 8px 4px 0; box-shadow: 0 2px 4px rgba(243, 156, 18, 0.3); border: 2px solid #f39c12;">
+      <span style="color: #fff3cd; font-size: 12px; margin-right: 6px;">${label}:</span>
+      <span style="color: white;">${value}</span>
+    </div>
   `
 }
 
@@ -318,15 +378,39 @@ export function generateOrderEmail(
               <h2 style="margin: 0 0 20px 0; font-size: 20px; font-weight: 700; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 12px;">
                 📋 ${t.configTitle}
               </h2>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden;">
+              
+              <!-- Flooring Specifications -->
+              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                🏠 ${t.flooringTitle}
+              </h3>
+              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
                 ${generateConfigRow(t.type, configuration.type, true)}
                 ${generateConfigRow(t.pattern, configuration.pattern)}
                 ${generateConfigRow(t.size, configuration.size)}
                 ${generateConfigRow(t.knots, configuration.knotCategory)}
                 ${generateConfigRow(t.finish, configuration.finish)}
+                ${generateConfigRow(t.finishVariant, configuration.finishVariant)}
                 ${generateConfigRow(t.bevel, configuration.bevel)}
                 ${generateConfigRow(t.brushing, configuration.brushing, false, true)}
               </table>
+
+              <!-- Material & Construction -->
+              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                🏗️ ${t.materialsTitle}
+              </h3>
+              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
+                ${generateConfigRow(t.material, configuration.material, true, true)}
+              </table>
+
+              <!-- Appearance & Finish -->
+              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                🎨 ${t.appearanceTitle}
+              </h3>
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
+                ${generateStyledConfigCard(t.color, configuration.color)}
+                ${generateStyledConfigCard(t.thickness, configuration.thickness)}
+                ${generateStyledConfigCard(t.texture, configuration.texture)}
+              </div>
             </td>
           </tr>
 
@@ -492,15 +576,39 @@ export function generateQuoteRequestEmail(
               <h2 style="margin: 0 0 20px 0; font-size: 20px; font-weight: 700; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 12px;">
                 📋 ${t.configTitle}
               </h2>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden;">
+              
+              <!-- Flooring Specifications -->
+              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                🏠 ${t.flooringTitle}
+              </h3>
+              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
                 ${generateConfigRow(t.type, configuration.type, true)}
                 ${generateConfigRow(t.pattern, configuration.pattern)}
                 ${generateConfigRow(t.size, configuration.size)}
                 ${generateConfigRow(t.knots, configuration.knotCategory)}
                 ${generateConfigRow(t.finish, configuration.finish)}
+                ${generateConfigRow(t.finishVariant, configuration.finishVariant)}
                 ${generateConfigRow(t.bevel, configuration.bevel)}
                 ${generateConfigRow(t.brushing, configuration.brushing, false, true)}
               </table>
+
+              <!-- Material & Construction -->
+              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                🏗️ ${t.materialsTitle}
+              </h3>
+              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
+                ${generateConfigRow(t.material, configuration.material, true, true)}
+              </table>
+
+              <!-- Appearance & Finish -->
+              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+                🎨 ${t.appearanceTitle}
+              </h3>
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
+                ${generateStyledConfigCard(t.color, configuration.color)}
+                ${generateStyledConfigCard(t.thickness, configuration.thickness)}
+                ${generateStyledConfigCard(t.texture, configuration.texture)}
+              </div>
             </td>
           </tr>
 
