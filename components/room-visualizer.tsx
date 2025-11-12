@@ -142,6 +142,10 @@ function Model({
     scene.traverse((object) => {
       if ((object as THREE.Mesh).isMesh) {
         const mesh = object as THREE.Mesh
+        if (mesh.name === "Modern_Living_Room_Backdrop_0") {
+          mesh.visible = false
+          return
+        }
         const materials = Array.isArray(mesh.material)
           ? mesh.material.map((m) => m.name || "Unnamed")
           : [mesh.material?.name || "Unnamed"]
@@ -167,14 +171,14 @@ function Model({
     scene.traverse((object) => {
       if ((object as THREE.Mesh).isMesh) {
         const mesh = object as THREE.Mesh
-        mesh.visible = !hiddenMeshes.has(mesh.name)
+        if (mesh.name === "Modern_Living_Room_Backdrop_0") {
+          mesh.visible = false
+        } else {
+          mesh.visible = !hiddenMeshes.has(mesh.name)
+        }
       }
     })
   }, [scene, hiddenMeshes])
-
-  useEffect(() => {
-    setMeshesExtracted(false)
-  }, [url])
 
   return (
     <primitive
