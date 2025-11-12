@@ -29,6 +29,7 @@ import {
 import { useLanguage } from "@/lib/language-context"
 import { LanguageSelector } from "@/components/language-selector"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { ParquetConfigurator } from "@/components/parquet-configurator"
 import * as THREE from "three"
 
 // Preload models for faster loading
@@ -272,6 +273,8 @@ export default function RoomVisualizer() {
   const [mobileTab, setMobileTab] = useState<string | null>(null)
   // Loading state for 3D model
   const [isModelLoading, setIsModelLoading] = useState(true)
+  // Configurator state
+  const [showConfigurator, setShowConfigurator] = useState(false)
 
   useEffect(() => {
     try {
@@ -879,12 +882,12 @@ export default function RoomVisualizer() {
           <button
             className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => {
-              randomizeFloorAppearance()
+              setShowConfigurator(true)
               setMobileTab(null)
             }}
           >
-            <Shuffle className="h-5 w-5" />
-            <span className="text-xs font-medium">{t.random}</span>
+            <Grid3x3 className="h-5 w-5" />
+            <span className="text-xs font-medium">{t.configurator}</span>
           </button>
         </div>
       </div>
@@ -1012,6 +1015,16 @@ export default function RoomVisualizer() {
             <RotateCcw className="h-4 w-4" />
           </Button>
           <div className="h-6 w-px bg-border" />
+          <Button
+            variant="default"
+            size="sm"
+            className="hidden md:inline-flex"
+            onClick={() => setShowConfigurator(true)}
+          >
+            <Grid3x3 className="h-4 w-4 mr-2" />
+            {t.customParquet}
+          </Button>
+          <div className="h-6 w-px bg-border hidden md:block" />
           <ThemeToggle />
           <LanguageSelector />
         </div>
@@ -1140,6 +1153,11 @@ export default function RoomVisualizer() {
         </div>
 
       </div>
+
+      {/* Parquet Configurator Modal */}
+      {showConfigurator && (
+        <ParquetConfigurator onClose={() => setShowConfigurator(false)} />
+      )}
     </div>
   )
 }
