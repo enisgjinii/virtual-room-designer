@@ -19,6 +19,25 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	const [isDragging, setIsDragging] = useState<boolean>(false)
 	const rulerRef = useRef<HTMLDivElement>(null)
 
+	// If inline and onApply is provided, propagate changes immediately so the 3D view updates
+	React.useEffect(() => {
+		if (inline && onApply) {
+			const result = {
+				mode,
+				pattern,
+				dimensions: dimensions ?? (rulerPosition ? `${rulerPosition} mm` : null),
+				knotCategory,
+				finish,
+				finishVariant,
+				bevel,
+				brushing,
+				rulerPosition,
+			}
+			onApply(result)
+		}
+	// Intentionally include all related state so changes propagate immediately
+	}, [inline, onApply, mode, pattern, dimensions, knotCategory, finish, finishVariant, bevel, brushing, rulerPosition])
+
 	const solidPatterns = ["Straight Plank", "Herringbone", "Chevron"]
 	const engineeringPatterns = ["Straight Plank", "Herringbone", "Chevron"]
 

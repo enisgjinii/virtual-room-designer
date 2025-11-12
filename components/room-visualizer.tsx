@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, Suspense, useEffect } from "react"
+import { useState, useRef, Suspense, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Canvas, useThree, useFrame } from "@react-three/fiber"
@@ -299,6 +299,12 @@ export default function RoomVisualizer() {
   const [exposure, setExposure] = useState<number>(0.25)
   const [randomTextureSet, setRandomTextureSet] = useState<string[]>([])
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
+
+  // Stable handler for configurator updates (prevents re-created inline arrow causing effect loops)
+  const handleConfiguratorApply = useCallback((result: any) => {
+    console.log("Configurator result:", result)
+    setFlooringConfig(result)
+  }, [])
   // mobile UI: which bottom tab is active (null means none)
   const [mobileTab, setMobileTab] = useState<"design" | "appearance" | "checkout" | null>(null)
   // nested tab for appearance panel (colors or textures)
@@ -564,8 +570,9 @@ export default function RoomVisualizer() {
     console.log("[v0] Applied color to mesh:", meshInfo.name, colorHex)
   }
 
-  // Apply a texture (image URL) to the currently selected mesh
-  const applyTextureToSelectedMesh = (textureFilename: string) => {
+  // Apply a texture (image URL or filename) to the currently selected mesh
+  // options: rotation (radians), repeat: [x,y]
+  const applyTextureToSelectedMesh = (textureFilename: string, options?: { rotation?: number; repeat?: [number, number] }) => {
     const targetName = "Modern_Living_Room_Planks_0"
     const meshInfo = meshes.find((m) => m.name === targetName) || (selectedMesh ? meshes.find((m) => m.name === selectedMesh) : undefined)
     if (!meshInfo) {
@@ -573,7 +580,10 @@ export default function RoomVisualizer() {
       return
     }
 
-    const textureUrl = "/textures/" + encodeURIComponent(textureFilename)
+    // Allow passing absolute paths (starting with /) or texture filenames located in /textures
+    const textureUrl = textureFilename.startsWith("/")
+      ? textureFilename
+      : "/textures/" + encodeURIComponent(textureFilename)
     const loader = new THREE.TextureLoader()
     loader.load(
       textureUrl,
@@ -613,7 +623,12 @@ export default function RoomVisualizer() {
           repeatX = Math.min(repeatX, 100)
           repeatY = Math.min(repeatY, 100)
 
-          tex.repeat.set(repeatX, repeatY)
+          // Allow caller to override repeat for pattern control
+          if (options?.repeat) {
+            tex.repeat.set(options.repeat[0], options.repeat[1])
+          } else {
+            tex.repeat.set(repeatX, repeatY)
+          }
         } catch (e) {
           tex.repeat.set(1, 1)
         }
@@ -624,6 +639,16 @@ export default function RoomVisualizer() {
         } catch {}
 
         const hasUV = (meshInfo.mesh.geometry as any)?.attributes?.uv
+
+        // Apply optional rotation (useful for pattern alignment like herringbone/chevron)
+        try {
+          if (options?.rotation) {
+            tex.center.set(0.5, 0.5)
+            tex.rotation = options.rotation
+          }
+        } catch (err) {
+          console.warn('[v0] Failed to apply texture rotation', err)
+        }
 
         const applyMap = (mat: any) => {
           if (!mat) return
@@ -718,21 +743,27 @@ export default function RoomVisualizer() {
 
     console.log("[v0] Applying flooring configuration:", config)
 
-    // Map pattern to texture
+    // Map pattern to texture (prefer pattern images for visible tiling)
     let textureFilename: string | null = null
+    let textureOptions: { rotation?: number; repeat?: [number, number] } | undefined = undefined
     if (config.pattern) {
       switch (config.pattern) {
         case "Straight Plank":
-          // Use a wood grain texture for straight plank
-          textureFilename = "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg" // Wood Grain 2
+          // Use the straight-plank preview image which shows plank layout
+          textureFilename = "/images/materials/125-DSC07025.jpg"
+          // keep default repeat so the loader heuristics size it; allow moderate repeat for clarity
+          textureOptions = { repeat: [2, 2] }
           break
         case "Herringbone":
-          // Use a different wood grain for herringbone
-          textureFilename = "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg" // Wood Grain 5
+          // Use the herringbone pattern preview image
+          textureFilename = "/images/materials/238-DSC06805.jpg"
+          // Herringbone often benefits from a higher tile count to avoid huge visible tiles
+          textureOptions = { rotation: 0, repeat: [3, 3] }
           break
         case "Chevron":
-          // Use another wood grain for chevron
-          textureFilename = "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg" // Wood Grain 8
+          // Use the chevron pattern preview image
+          textureFilename = "/images/materials/222-DSC06838.jpg"
+          textureOptions = { rotation: 0, repeat: [3, 3] }
           break
       }
     }
@@ -788,7 +819,7 @@ export default function RoomVisualizer() {
     if (textureFilename) {
       // Slight delay to ensure color application completes
       setTimeout(() => {
-        applyTextureToSelectedMesh(textureFilename!)
+        applyTextureToSelectedMesh(textureFilename!, textureOptions)
       }, 100)
     }
 
@@ -1584,10 +1615,7 @@ export default function RoomVisualizer() {
           {/* Flooring Configurator Section */}
           <FlooringConfigurator
             inline
-            onApply={(result) => {
-              console.log("Configurator result:", result)
-              setFlooringConfig(result)
-            }}
+            onApply={handleConfiguratorApply}
           />
 
           {/* Materials Section */}
