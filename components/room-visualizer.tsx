@@ -326,6 +326,31 @@ export default function RoomVisualizer() {
     "#00aaff",
   ]
 
+  // User-friendly names for textures
+  const TEXTURE_NAMES: Record<string, string> = {
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg": "Wood Grain 1",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg": "Wood Grain 2",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_2.jpeg": "Wood Grain 3",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_3.jpeg": "Wood Grain 4",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg": "Wood Grain 5",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_5.jpeg": "Wood Grain 6",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_6.jpeg": "Wood Grain 7",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg": "Wood Grain 8",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_8.jpeg": "Wood Grain 9",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_9.jpeg": "Wood Grain 10",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_10.jpeg": "Wood Grain 11",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_11.jpeg": "Wood Grain 12",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_12.jpeg": "Wood Grain 13",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_13.jpeg": "Wood Grain 14",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_14.jpeg": "Wood Grain 15",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_15.jpeg": "Wood Grain 16",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_16.jpeg": "Wood Grain 17",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_17.jpeg": "Wood Grain 18",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_18.jpeg": "Wood Grain 19",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_19.jpeg": "Wood Grain 20",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_20.jpeg": "Wood Grain 21",
+  }
+
   const randomizeFloorAppearance = () => {
     // pick a random flooring option color from the palette in the right panel
     const palette = [
@@ -903,29 +928,30 @@ export default function RoomVisualizer() {
 
           <div className="mt-3">
             <div className="text-xs font-medium mb-2">Textures</div>
-            <div className="grid grid-cols-1 gap-1 max-h-48 overflow-auto text-xs font-mono">
+            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-auto">
               {TEXTURE_FILENAMES.map((fn) => {
                 const isSelected = selectedTexture === fn
+                const displayName = TEXTURE_NAMES[fn] || `Texture ${fn.split('_').pop()?.split('.')[0] || fn}`
                 return (
                   <div
                     key={fn}
-                    title={fn}
-                    className={`flex items-center gap-2 truncate cursor-pointer hover:bg-muted/50 p-1 rounded ${
-                      isSelected ? "bg-primary/10 border-l-2 border-primary" : ""
+                    title={displayName}
+                    className={`flex flex-col items-center gap-1 truncate cursor-pointer hover:bg-muted/50 p-2 rounded ${
+                      isSelected ? "bg-primary/10 border-2 border-primary" : "border border-border"
                     }`}
                     onClick={() => applyTextureToSelectedMesh(fn)}
                   >
                     <img
                       src={`/textures/${encodeURIComponent(fn)}`}
-                      alt={fn}
+                      alt={displayName}
                       loading="lazy"
                       decoding="async"
-                      className="h-8 w-12 object-cover rounded flex-shrink-0"
+                      className="h-16 w-16 object-cover rounded flex-shrink-0"
                       onError={(e) => {
                         ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
                       }}
                     />
-                    <div className="flex-1 truncate">{fn}</div>
+                    <div className="text-xs text-center truncate w-full">{displayName}</div>
                   </div>
                 )
               })}
@@ -933,9 +959,6 @@ export default function RoomVisualizer() {
           </div>
 
           <div className="flex gap-2 mt-3">
-            <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full h-10" title="Download currently applied texture">
-              Save texture
-            </Button>
           </div>
         </Card>
       </div>
@@ -1154,28 +1177,29 @@ export default function RoomVisualizer() {
 
           <div className="mt-3">
             <div className="text-xs font-medium mb-2">Textures</div>
-            <div className="grid grid-cols-1 gap-1 max-h-64 overflow-auto text-xs font-mono">
+            <div className="grid grid-cols-2 gap-2 max-h-64 overflow-auto">
               {TEXTURE_FILENAMES.map((fn) => {
                 const isSelected = selectedTexture === fn
+                const displayName = TEXTURE_NAMES[fn] || `Texture ${fn.split('_').pop()?.split('.')[0] || fn}`
                 return (
                   <div
                     key={fn}
-                    title={fn}
-                    className={`flex items-center gap-2 truncate cursor-pointer hover:bg-muted/50 p-1 rounded ${
-                      isSelected ? "bg-primary/10 border-l-2 border-primary" : ""
+                    title={displayName}
+                    className={`flex flex-col items-center gap-1 truncate cursor-pointer hover:bg-muted/50 p-2 rounded ${
+                      isSelected ? "bg-primary/10 border-2 border-primary" : "border border-border"
                     }`}
                     onClick={() => applyTextureToSelectedMesh(fn)}
                   >
                     <img
                       src={`/textures/${encodeURIComponent(fn)}`}
-                      alt={fn}
-                      className="h-8 w-12 object-cover rounded flex-shrink-0"
+                      alt={displayName}
+                      className="h-16 w-16 object-cover rounded flex-shrink-0"
                       onError={(e) => {
                         // if the image fails to load, dim it slightly so the user still sees the filename
                         ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
                       }}
                     />
-                    <div className="flex-1 truncate">{fn}</div>
+                    <div className="text-xs text-center truncate w-full">{displayName}</div>
                   </div>
                 )
               })}
@@ -1183,9 +1207,6 @@ export default function RoomVisualizer() {
           </div>
 
           <div className="flex gap-2 mt-3">
-            <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full" title="Download currently applied texture">
-              Save texture
-            </Button>
           </div>
         </Card>
       </div>
