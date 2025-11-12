@@ -67,9 +67,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	]
 
 	const knotOptions = [
-		{ id: "without", label: "Without Knots" },
-		{ id: "some", label: "Some Knots" },
-		{ id: "with", label: "With Knots" },
+		{ id: "without", label: "Without Knots", imageUrl: "/images/materials/withoutknots.jpg" },
+		{ id: "some", label: "Some Knots", imageUrl: "/images/materials/some knots.jpg" },
+		{ id: "with", label: "With Knots", imageUrl: "/images/materials/with knots.jpg" },
 	]
 
 	// Ruler interaction handlers
@@ -403,13 +403,18 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										<button
 											key={k.id}
 											onClick={() => setKnotCategory(k.id)}
-											className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
+											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 text-xs font-medium ${
 												knotCategory === k.id
-													? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+													? "bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
 													: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
 											}`}
 										>
-											{k.label}
+											{k.imageUrl && (
+												<div className={`w-20 h-12 rounded-md overflow-hidden bg-muted/20`}> 
+													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" />
+												</div>
+											)}
+											<div className="text-[11px] truncate text-center">{k.label}</div>
 										</button>
 									))}
 								</div>
