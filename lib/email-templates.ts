@@ -286,6 +286,19 @@ function generateStyledConfigCard(label: string, value: string | undefined): str
   `
 }
 
+// PDF Generation function
+export async function generateConfigurationPDF(
+  configuration: any,
+  language: "en" | "fr",
+  orderNumber?: string,
+  customerName?: string,
+  timestamp?: string
+): Promise<Buffer> {
+  // This will be implemented on the client side since jsPDF needs DOM access
+  // For now, return a placeholder - the actual implementation will be in the API route
+  return Buffer.from('PDF generation placeholder')
+}
+
 export function generateOrderEmail(
   orderNumber: string,
   configuration: any,
@@ -380,36 +393,42 @@ export function generateOrderEmail(
               </h2>
               
               <!-- Flooring Specifications -->
-              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+              <h3 style="margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #f39c12;">
                 🏠 ${t.flooringTitle}
               </h3>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
-                ${generateConfigRow(t.type, configuration.type, true)}
-                ${generateConfigRow(t.pattern, configuration.pattern)}
-                ${generateConfigRow(t.size, configuration.size)}
-                ${generateConfigRow(t.knots, configuration.knotCategory)}
-                ${generateConfigRow(t.finish, configuration.finish)}
-                ${generateConfigRow(t.finishVariant, configuration.finishVariant)}
-                ${generateConfigRow(t.bevel, configuration.bevel)}
-                ${generateConfigRow(t.brushing, configuration.brushing, false, true)}
-              </table>
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 12px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  ${generateStyledConfigCard(t.type, configuration.type)}
+                  ${generateStyledConfigCard(t.pattern, configuration.pattern)}
+                  ${generateStyledConfigCard(t.size, configuration.size)}
+                  ${generateStyledConfigCard(t.knots, configuration.knots)}
+                  ${generateStyledConfigCard(t.finish, configuration.finish)}
+                  ${generateStyledConfigCard(t.finishVariant, configuration.finishVariant)}
+                  ${generateStyledConfigCard(t.bevel, configuration.bevel)}
+                  ${generateStyledConfigCard(t.brushing, configuration.brushing)}
+                </div>
+              </div>
 
               <!-- Material & Construction -->
-              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+              <h3 style="margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #f39c12;">
                 🏗️ ${t.materialsTitle}
               </h3>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
-                ${generateConfigRow(t.material, configuration.material, true, true)}
-              </table>
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 12px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  ${generateStyledConfigCard(t.material, configuration.material)}
+                </div>
+              </div>
 
               <!-- Appearance & Finish -->
-              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+              <h3 style="margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #f39c12;">
                 🎨 ${t.appearanceTitle}
               </h3>
-              <div style="background-color: #fafafa; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
-                ${generateStyledConfigCard(t.color, configuration.color)}
-                ${generateStyledConfigCard(t.thickness, configuration.thickness)}
-                ${generateStyledConfigCard(t.texture, configuration.texture)}
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 12px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  ${generateStyledConfigCard(t.color, configuration.color)}
+                  ${generateStyledConfigCard(t.thickness, configuration.thickness)}
+                  ${generateStyledConfigCard(t.texture, configuration.texture)}
+                </div>
               </div>
             </td>
           </tr>
@@ -578,36 +597,42 @@ export function generateQuoteRequestEmail(
               </h2>
               
               <!-- Flooring Specifications -->
-              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+              <h3 style="margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #f39c12;">
                 🏠 ${t.flooringTitle}
               </h3>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
-                ${generateConfigRow(t.type, configuration.type, true)}
-                ${generateConfigRow(t.pattern, configuration.pattern)}
-                ${generateConfigRow(t.size, configuration.size)}
-                ${generateConfigRow(t.knots, configuration.knotCategory)}
-                ${generateConfigRow(t.finish, configuration.finish)}
-                ${generateConfigRow(t.finishVariant, configuration.finishVariant)}
-                ${generateConfigRow(t.bevel, configuration.bevel)}
-                ${generateConfigRow(t.brushing, configuration.brushing, false, true)}
-              </table>
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 12px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  ${generateStyledConfigCard(t.type, configuration.type)}
+                  ${generateStyledConfigCard(t.pattern, configuration.pattern)}
+                  ${generateStyledConfigCard(t.size, configuration.size)}
+                  ${generateStyledConfigCard(t.knots, configuration.knots)}
+                  ${generateStyledConfigCard(t.finish, configuration.finish)}
+                  ${generateStyledConfigCard(t.finishVariant, configuration.finishVariant)}
+                  ${generateStyledConfigCard(t.bevel, configuration.bevel)}
+                  ${generateStyledConfigCard(t.brushing, configuration.brushing)}
+                </div>
+              </div>
 
               <!-- Material & Construction -->
-              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+              <h3 style="margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #f39c12;">
                 🏗️ ${t.materialsTitle}
               </h3>
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
-                ${generateConfigRow(t.material, configuration.material, true, true)}
-              </table>
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 12px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  ${generateStyledConfigCard(t.material, configuration.material)}
+                </div>
+              </div>
 
               <!-- Appearance & Finish -->
-              <h3 style="margin: 25px 0 15px 0; font-size: 16px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #f39c12;">
+              <h3 style="margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; color: #f39c12; background-color: #fff8e1; padding: 8px 12px; border-radius: 6px; border-left: 3px solid #f39c12;">
                 🎨 ${t.appearanceTitle}
               </h3>
-              <div style="background-color: #fafafa; border-radius: 6px; padding: 20px; margin-bottom: 20px;">
-                ${generateStyledConfigCard(t.color, configuration.color)}
-                ${generateStyledConfigCard(t.thickness, configuration.thickness)}
-                ${generateStyledConfigCard(t.texture, configuration.texture)}
+              <div style="background-color: #fafafa; border-radius: 6px; padding: 12px; margin-bottom: 15px; border: 1px solid #e0e0e0;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  ${generateStyledConfigCard(t.color, configuration.color)}
+                  ${generateStyledConfigCard(t.thickness, configuration.thickness)}
+                  ${generateStyledConfigCard(t.texture, configuration.texture)}
+                </div>
               </div>
             </td>
           </tr>

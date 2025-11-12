@@ -293,6 +293,8 @@ export default function RoomVisualizer() {
   const [selectedMaterial, setSelectedMaterial] = useState<string>("melamine-premium")
   const [selectedThickness, setSelectedThickness] = useState<string>("2cm")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // Flooring configuration state
+  const [flooringConfig, setFlooringConfig] = useState<any>(null)
   // removed debug toggles: FlipY and DoubleSide (keep behavior deterministic)
   const [exposure, setExposure] = useState<number>(0.25)
   const [randomTextureSet, setRandomTextureSet] = useState<string[]>([])
@@ -738,7 +740,18 @@ export default function RoomVisualizer() {
       const thicknessObj = THICKNESSES.find(t => t.id === selectedThickness)
       
       const configuration = {
+        // Flooring specifications
+        type: flooringConfig?.mode || "Not specified",
+        pattern: flooringConfig?.pattern || "Not specified", 
+        size: flooringConfig?.dimensions || "Not specified",
+        knots: flooringConfig?.knotCategory || "Not specified",
+        finish: flooringConfig?.finish || "Not specified",
+        finishVariant: flooringConfig?.finishVariant || "Not specified",
+        bevel: flooringConfig?.bevel || "Not specified",
+        brushing: flooringConfig?.brushing || "Not specified",
+        // Material & construction
         material: materialObj ? t[materialObj.nameKey as keyof typeof t] : "Not selected",
+        // Appearance & finish
         color: colorObj ? t[colorObj.nameKey as keyof typeof t] : "Not selected",
         texture: selectedTexture ? TEXTURE_NAMES[selectedTexture] || selectedTexture : "Not selected",
         thickness: thicknessObj ? t[thicknessObj.nameKey as keyof typeof t] : "Not selected",
@@ -786,7 +799,18 @@ export default function RoomVisualizer() {
       const thicknessObj = THICKNESSES.find(t => t.id === selectedThickness)
       
       const configuration = {
+        // Flooring specifications
+        type: flooringConfig?.mode || "Not specified",
+        pattern: flooringConfig?.pattern || "Not specified", 
+        size: flooringConfig?.dimensions || "Not specified",
+        knots: flooringConfig?.knotCategory || "Not specified",
+        finish: flooringConfig?.finish || "Not specified",
+        finishVariant: flooringConfig?.finishVariant || "Not specified",
+        bevel: flooringConfig?.bevel || "Not specified",
+        brushing: flooringConfig?.brushing || "Not specified",
+        // Material & construction
         material: materialObj ? t[materialObj.nameKey as keyof typeof t] : "Not selected",
+        // Appearance & finish
         color: colorObj ? t[colorObj.nameKey as keyof typeof t] : "Not selected",
         texture: selectedTexture ? TEXTURE_NAMES[selectedTexture] || selectedTexture : "Not selected",
         thickness: thicknessObj ? t[thicknessObj.nameKey as keyof typeof t] : "Not selected",
@@ -1465,7 +1489,7 @@ export default function RoomVisualizer() {
             inline
             onApply={(result) => {
               console.log("Configurator result:", result)
-              // Map result to application state if needed in future
+              setFlooringConfig(result)
             }}
           />
 
