@@ -18,6 +18,8 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  Eye,
+  EyeOff,
 } from "lucide-react"
 import { useLanguage } from "@/lib/language-context"
 import { LanguageSelector } from "@/components/language-selector"
@@ -123,12 +125,14 @@ function Model({
   hoveredMesh,
   selectedMesh,
   onMeshClick,
+  hiddenMeshes,
 }: {
   url: string
   onMeshesExtracted: (meshes: MeshInfo[]) => void
   hoveredMesh: string | null
   selectedMesh: string | null
   onMeshClick: (name: string) => void
+  hiddenMeshes: Set<string>
 }) {
   const { scene } = useGLTF(url)
   const [meshesExtracted, setMeshesExtracted] = useState(false)
@@ -158,6 +162,15 @@ function Model({
       console.log("[v0] Extracted meshes:", extractedMeshes.length)
     }
   }, [scene, onMeshesExtracted, meshesExtracted])
+
+  useEffect(() => {
+    scene.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh) {
+        const mesh = object as THREE.Mesh
+        mesh.visible = !hiddenMeshes.has(mesh.name)
+      }
+    })
+  }, [scene, hiddenMeshes])
 
   useEffect(() => {
     setMeshesExtracted(false)
@@ -234,6 +247,7 @@ export default function RoomVisualizer() {
   const [showGrid, setShowGrid] = useState(false)
   const [meshListExpanded, setMeshListExpanded] = useState(true)
   const [zoomToMesh, setZoomToMesh] = useState<THREE.Mesh | null>(null)
+  const [hiddenMeshes, setHiddenMeshes] = useState<Set<string>>(new Set())
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -263,6 +277,20 @@ export default function RoomVisualizer() {
 
   const handleMeshesExtracted = (extractedMeshes: MeshInfo[]) => {
     setMeshes(extractedMeshes)
+  }
+
+  const toggleMeshVisibility = (meshName: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    setHiddenMeshes((prev) => {
+      const newSet = new Set(prev)
+      if (newSet.has(meshName)) {
+        newSet.delete(meshName)
+      } else {
+        newSet.add(meshName)
+      }
+      return newSet
+    })
+    console.log("[v0] Toggled visibility for mesh:", meshName)
   }
 
   return (
@@ -347,6 +375,7 @@ export default function RoomVisualizer() {
                       hoveredMesh={hoveredMesh}
                       selectedMesh={selectedMesh}
                       onMeshClick={handleMeshClick}
+                      hiddenMeshes={hiddenMeshes}
                     />
                     <MeshHighlighter meshes={meshes} hoveredMesh={hoveredMesh} selectedMesh={selectedMesh} />
                   </Center>
@@ -414,7 +443,7 @@ export default function RoomVisualizer() {
                       : hoveredMesh === mesh.name
                         ? "bg-primary/10 border-l-4 border-l-primary"
                         : "hover:bg-accent"
-                  }`}
+                  } ${hiddenMeshes.has(mesh.name) ? "opacity-50" : ""}`}
                   onMouseEnter={() => setHoveredMesh(mesh.name)}
                   onMouseLeave={() => setHoveredMesh(null)}
                   onClick={() => handleMeshClick(mesh.name)}
@@ -427,7 +456,21 @@ export default function RoomVisualizer() {
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{mesh.materials.join(", ")}</div>
                     </div>
-                    <div className="text-xs text-muted-foreground">#{index + 1}</div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-6 w-6 hover:bg-accent"
+                        onClick={(e) => toggleMeshVisibility(mesh.name, e)}
+                      >
+                        {hiddenMeshes.has(mesh.name) ? (
+                          <EyeOff className="h-3 w-3 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-3 w-3 text-muted-foreground" />
+                        )}
+                      </Button>
+                      <div className="text-xs text-muted-foreground">#{index + 1}</div>
+                    </div>
                   </div>
                 </div>
               ))}

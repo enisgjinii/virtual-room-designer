@@ -33,6 +33,9 @@ export const translations = {
     noModelLoaded: "No 3D model loaded",
     toggleGrid: "Toggle Grid",
     zoomToMesh: "Zoom to Mesh",
+    toggleVisibility: "Toggle Visibility",
+    showMesh: "Show Mesh",
+    hideMesh: "Hide Mesh",
   },
   fr: {
     uploadRoom: "Charger votre pièce",
@@ -66,5 +69,8 @@ export const translations = {
     noModelLoaded: "Aucun modèle 3D chargé",
     toggleGrid: "Basculer la grille",
     zoomToMesh: "Zoomer sur le maillage",
+    toggleVisibility: "Basculer la visibilité",
+    showMesh: "Afficher le maillage",
+    hideMesh: "Masquer le maillage",
   },
 }
