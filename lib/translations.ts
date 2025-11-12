@@ -170,6 +170,8 @@ export const translations = {
     brownRed: "Brown Red",
     oak: "Oak",
     walnut: "Walnut",
+    multiplexGrey: "Multiplex Grey",
+    burgundyRed: "Burgundy Red",
     // Thickness
     thickness2cm: "2cm",
     thickness3cm: "3cm",
@@ -354,6 +356,8 @@ export const translations = {
     brownRed: "Rouge Brun",
     oak: "Chêne",
     walnut: "Noyer",
+    multiplexGrey: "Multiplex Gris",
+    burgundyRed: "Rouge Bordeaux",
     // Thickness
     thickness2cm: "2cm",
     thickness3cm: "3cm",

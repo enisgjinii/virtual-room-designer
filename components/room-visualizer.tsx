@@ -389,22 +389,16 @@ export default function RoomVisualizer() {
     { id: "3cm-shelves", nameKey: "thickness3cmShelves", icon: Ruler },
   ]
 
-  // Color options with labels and preview images (local)
+  // Color options with labels and preview images (only valid images)
   const COLOR_OPTIONS = [
     { id: "#FFFFFF", nameKey: "white", bestseller: true, imageUrl: "/images/materials/egger-weiss.jpg" },
     { id: "#F5F5DC", nameKey: "alpineWhite", bestseller: false, imageUrl: "/images/materials/egger-alpinweiss.jpg" },
-    { id: "#D3D3D3", nameKey: "greyWhite", bestseller: false, imageUrl: "/images/materials/egger-lichtgrau.jpg" },
-    { id: "#E5E5E5", nameKey: "whiteLaminated", bestseller: false, imageUrl: "/images/materials/egger-weiss.jpg" },
-    { id: "#808080", nameKey: "grey", bestseller: true, imageUrl: "/images/materials/egger-grau.jpg" },
-    { id: "#696969", nameKey: "greyLaminated", bestseller: false, imageUrl: "/images/materials/egger-grau.jpg" },
+    { id: "#5A5A5A", nameKey: "multiplexGrey", bestseller: false, imageUrl: "/images/materials/multiplex-dekorgrau.jpg" },
     { id: "#2F4F4F", nameKey: "basaltGrey", bestseller: false, imageUrl: "/images/materials/egger-anthrazit.jpg" },
-    { id: "#000000", nameKey: "black", bestseller: false, imageUrl: "/images/materials/egger-schwarz.jpg" },
-    { id: "#1C1C1C", nameKey: "blackLaminated", bestseller: false, imageUrl: "/images/materials/egger-schwarz.jpg" },
-    { id: "#FFFACD", nameKey: "cream", bestseller: false, imageUrl: "/images/materials/egger-creme.jpg" },
     { id: "#F5DEB3", nameKey: "sandBeige", bestseller: false, imageUrl: "/images/materials/egger-sandbeige.jpg" },
-    { id: "#8B4513", nameKey: "brownRed", bestseller: false, imageUrl: "/images/materials/egger-rotbraun.jpg" },
+    { id: "#800020", nameKey: "burgundyRed", bestseller: false, imageUrl: "/images/materials/egger-burgundrot.jpg" },
     { id: "#DEB887", nameKey: "oak", bestseller: true, imageUrl: "/images/materials/egger-eiche.jpg" },
-    { id: "#654321", nameKey: "walnut", bestseller: false, imageUrl: "/images/materials/egger-nussbaum.jpg" },
+    { id: "#654321", nameKey: "walnut", bestseller: true, imageUrl: "/images/materials/egger-nussbaum.jpg" },
   ]
 
   // User-friendly names for textures
