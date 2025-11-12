@@ -358,6 +358,13 @@ export default function RoomVisualizer() {
     setIsModelLoading(true)
   }, [modelUrl])
 
+  // Apply flooring configuration when it changes
+  useEffect(() => {
+    if (flooringConfig && meshes.length > 0) {
+      applyFlooringConfiguration(flooringConfig)
+    }
+  }, [flooringConfig, meshes])
+
   // Randomize floor appearance: either color-only, or 1 color + N textures (N = 3 or 4)
   const TEXTURE_FILENAMES = [
     "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg",
@@ -696,6 +703,96 @@ export default function RoomVisualizer() {
     const randomIndex = Math.floor(Math.random() * TEXTURE_FILENAMES.length)
     const randomTexture = TEXTURE_FILENAMES[randomIndex]
     applyTextureToSelectedMesh(randomTexture)
+  }
+
+  // Apply flooring configuration to the 3D model
+  const applyFlooringConfiguration = (config: any) => {
+    if (!config) return
+
+    const targetName = "Modern_Living_Room_Planks_0"
+    const meshInfo = meshes.find((m) => m.name === targetName)
+    if (!meshInfo) {
+      console.warn("[v0] applyFlooringConfiguration: target mesh not found:", targetName)
+      return
+    }
+
+    console.log("[v0] Applying flooring configuration:", config)
+
+    // Map pattern to texture
+    let textureFilename: string | null = null
+    if (config.pattern) {
+      switch (config.pattern) {
+        case "Straight Plank":
+          // Use a wood grain texture for straight plank
+          textureFilename = "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg" // Wood Grain 2
+          break
+        case "Herringbone":
+          // Use a different wood grain for herringbone
+          textureFilename = "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg" // Wood Grain 5
+          break
+        case "Chevron":
+          // Use another wood grain for chevron
+          textureFilename = "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg" // Wood Grain 8
+          break
+      }
+    }
+
+    // Map finish and finishVariant to color
+    let colorHex = "#DEB887" // Default oak color
+    if (config.finish && config.finishVariant) {
+      switch (config.finishVariant.toLowerCase()) {
+        case "natural varnish mat":
+        case "natural oil mat":
+          colorHex = "#DEB887" // Natural oak
+          break
+        case "white":
+          colorHex = "#F5F5DC" // White
+          break
+        case "crema":
+          colorHex = "#F5DEB3" // Cream
+          break
+        case "nugat":
+          colorHex = "#D2B48C" // Tan
+          break
+        case "nugat dark":
+          colorHex = "#BC8F5E" // Dark tan
+          break
+        case "honey":
+          colorHex = "#DAA520" // Golden
+          break
+        case "honey dark":
+          colorHex = "#B8860B" // Dark golden
+          break
+        case "atacama":
+          colorHex = "#F4E4BC" // Light beige
+          break
+        case "alabaster":
+          colorHex = "#E8DCC0" // Alabaster
+          break
+        case "karamel":
+          colorHex = "#C68E17" // Caramel
+          break
+        case "avanti":
+          colorHex = "#8B4513" // Saddle brown
+          break
+        case "vulcano":
+          colorHex = "#2F1B14" // Dark brown
+          break
+      }
+    }
+
+    // Apply color first
+    applyColorToSelectedMesh(colorHex)
+
+    // Apply texture if available
+    if (textureFilename) {
+      // Slight delay to ensure color application completes
+      setTimeout(() => {
+        applyTextureToSelectedMesh(textureFilename!)
+      }, 100)
+    }
+
+    console.log("[v0] Applied flooring config - Pattern:", config.pattern, "Color:", colorHex, "Texture:", textureFilename)
   }
 
   // Calculate price based on selections

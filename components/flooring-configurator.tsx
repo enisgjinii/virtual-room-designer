@@ -213,6 +213,8 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 												return "/images/materials/222-DSC06838.jpg";
 											case "Herringbone":
 												return "/images/materials/238-DSC06805.jpg";
+											case "Straight Plank":
+												return "/images/materials/125-DSC07025.jpg";
 											default:
 												return null;
 										}
