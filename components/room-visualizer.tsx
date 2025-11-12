@@ -4,7 +4,7 @@ import type React from "react"
 import { useState, useRef, Suspense, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Canvas, useThree } from "@react-three/fiber"
+import { Canvas, useThree, useFrame } from "@react-three/fiber"
 import { OrbitControls, useGLTF, Environment, Center, Bounds } from "@react-three/drei"
 import {
   Camera,
@@ -70,52 +70,39 @@ type MeshInfo = {
   mesh: THREE.Mesh
 }
 
-function CameraController({ targetMesh }: { targetMesh: THREE.Mesh | null }) {
-  const { camera, controls } = useThree()
+// CameraController removed - no zoom/bounce on click needed anymore
 
-  useEffect(() => {
-    if (targetMesh && controls) {
-      // Calculate bounding box of the mesh
-      const box = new THREE.Box3().setFromObject(targetMesh)
-      const center = box.getCenter(new THREE.Vector3())
-      const size = box.getSize(new THREE.Vector3())
+// Keeps the camera and controls above a minimum Y (floor) to prevent going under the model.
+function CameraConstraints({
+  minY = 0.5,
+  controlsRef,
+}: {
+  minY?: number
+  controlsRef?: React.MutableRefObject<any>
+}) {
+  const { camera } = useThree()
 
-      // Calculate the maximum dimension
-      const maxDim = Math.max(size.x, size.y, size.z)
-      const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180)
-      let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2))
-      cameraZ *= 2.5 // Zoom out a bit for better view
+  useFrame(() => {
+    try {
+      // Clamp camera height
+      if (camera.position.y < minY) camera.position.y = minY
 
-      // Animate camera position
-      const startPosition = camera.position.clone()
-      const endPosition = new THREE.Vector3(center.x, center.y, center.z + cameraZ)
-      const duration = 1000 // ms
-      const startTime = Date.now()
-
-      const animate = () => {
-        const elapsed = Date.now() - startTime
-        const progress = Math.min(elapsed / duration, 1)
-
-        // Smooth easing
-        const eased = 1 - Math.pow(1 - progress, 3)
-
-        camera.position.lerpVectors(startPosition, endPosition, eased)
-
-        // Update controls target
-        if (controls && "target" in controls) {
-          ;(controls as any).target.copy(center)
-          ;(controls as any).update()
+      // Clamp controls target so panning can't move camera under the floor
+      if (controlsRef?.current) {
+        const ctrl = controlsRef.current
+        if (ctrl.target && ctrl.target.y < minY) {
+          ctrl.target.y = minY
+          ;(ctrl as any).update?.()
         }
-
-        if (progress < 1) {
-          requestAnimationFrame(animate)
-        }
+        // also clamp polar angle to not look under the horizon
+        try {
+          ;(ctrl as any).maxPolarAngle = Math.min((ctrl as any).maxPolarAngle ?? Math.PI, Math.PI / 2 - 0.02)
+        } catch {}
       }
-
-      animate()
-      console.log("[v0] Zooming to mesh:", targetMesh.name)
+    } catch (e) {
+      // non-fatal
     }
-  }, [targetMesh, camera, controls])
+  })
 
   return null
 }
@@ -123,14 +110,12 @@ function CameraController({ targetMesh }: { targetMesh: THREE.Mesh | null }) {
 function Model({
   url,
   onMeshesExtracted,
-  hoveredMesh,
   selectedMesh,
   onMeshClick,
   hiddenMeshes,
 }: {
   url: string
   onMeshesExtracted: (meshes: MeshInfo[]) => void
-  hoveredMesh: string | null
   selectedMesh: string | null
   onMeshClick: (name: string) => void
   hiddenMeshes: Set<string>
@@ -196,9 +181,8 @@ function Model({
 
 function MeshHighlighter({
   meshes,
-  hoveredMesh,
   selectedMesh,
-}: { meshes: MeshInfo[]; hoveredMesh: string | null; selectedMesh: string | null }) {
+}: { meshes: MeshInfo[]; selectedMesh: string | null }) {
   const { scene } = useThree()
 
   useEffect(() => {
@@ -220,12 +204,6 @@ function MeshHighlighter({
           } else if (material) {
             setEmissive(material, new THREE.Color(0x00ff00), 0.5)
           }
-        } else if (mesh.name === hoveredMesh) {
-          if (Array.isArray(material)) {
-            material.forEach((m) => setEmissive(m, new THREE.Color(0xec008c), 0.3))
-          } else if (material) {
-            setEmissive(material, new THREE.Color(0xec008c), 0.3)
-          }
         } else {
           if (Array.isArray(material)) {
             material.forEach((m) => setEmissive(m, new THREE.Color(0x000000), 0))
@@ -235,7 +213,7 @@ function MeshHighlighter({
         }
       }
     })
-  }, [scene, hoveredMesh, selectedMesh])
+  }, [scene, selectedMesh])
 
   return null
 }
@@ -252,37 +230,34 @@ export default function RoomVisualizer() {
 
   const [modelUrl, setModelUrl] = useState<string | null>(availableModels[0].path)
   const [meshes, setMeshes] = useState<MeshInfo[]>([])
-  const [hoveredMesh, setHoveredMesh] = useState<string | null>(null)
-  const [selectedMesh, setSelectedMesh] = useState<string | null>(null)
-  const [showDebugPanel, setShowDebugPanel] = useState(true)
+  // Auto-lock to Modern_Living_Room_Planks_0 for all texture/color changes
+  const [selectedMesh, setSelectedMesh] = useState<string | null>("Modern_Living_Room_Planks_0")
+  const [showDebugPanel, setShowDebugPanel] = useState(false)
   const [showGrid, setShowGrid] = useState(false)
   const [meshListExpanded, setMeshListExpanded] = useState(true)
-  // removed automatic zoom-on-click behavior: keep the state for compatibility but we won't set it
-  const [zoomToMesh, setZoomToMesh] = useState<THREE.Mesh | null>(null)
   const [hiddenMeshes, setHiddenMeshes] = useState<Set<string>>(new Set())
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selectedTexture, setSelectedTexture] = useState<string | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  // removed debug toggles: FlipY and DoubleSide (keep behavior deterministic)
+  const [exposure, setExposure] = useState<number>(0.25)
+  const [randomTextureSet, setRandomTextureSet] = useState<string[]>([])
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      const url = URL.createObjectURL(file)
-      setModelUrl(url)
-      setMeshes([])
-      setSelectedMesh(null)
-      setHoveredMesh(null)
-      console.log("[v0] Loaded 3D model:", file.name)
+  useEffect(() => {
+    try {
+      if (rendererRef.current) {
+        ;(rendererRef.current as any).toneMappingExposure = exposure
+      }
+    } catch (e) {
+      console.warn("Failed to set renderer exposure", e)
     }
-  }
+  }, [exposure])
 
+  const orbitControlsRef = useRef<any>(null)
+
+  // No-op: user clicks on 3D model won't change anything, we're locked to Modern_Living_Room_Planks_0
   const handleMeshClick = (name: string) => {
-    const isDeselecting = name === selectedMesh
-    setSelectedMesh(isDeselecting ? null : name)
-    // removed zoom behavior: do not set camera zoom on click
-    if (!isDeselecting) {
-      console.log("[v0] Selected mesh:", name)
-    }
+    // do nothing - no selection or zoom on click
   }
 
   const handleMeshesExtracted = (extractedMeshes: MeshInfo[]) => {
@@ -309,11 +284,83 @@ export default function RoomVisualizer() {
     }
   }
 
-  // Apply a flat color to the currently selected mesh
+  // Randomize floor appearance: either color-only, or 1 color + N textures (N = 3 or 4)
+  const TEXTURE_FILENAMES = [
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_2.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_3.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_5.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_6.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_8.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_9.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_10.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_11.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_12.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_13.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_14.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_15.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_16.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_17.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_18.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_19.jpeg",
+    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_20.jpeg",
+  ]
+
+  const randomizeFloorAppearance = () => {
+    // pick a random flooring option color from the palette in the right panel
+    const palette = [
+      "#ffffff",
+      "#f5f5f5",
+      "#e5ddd1",
+      "#c4b5a0",
+      "#a78b6e",
+      "#6b5448",
+      "#333333",
+      "#000000",
+      "#ec008c",
+      "#00aaff",
+    ]
+    const color = palette[Math.floor(Math.random() * palette.length)]
+
+    // decide pattern: either color-only, or 1 color + 3 textures, or 1 color + 4 textures
+    const modePick = Math.random()
+    if (modePick < 0.33) {
+      // color only
+      applyColorToSelectedMesh(color)
+      setRandomTextureSet([])
+      console.log("[v0] Randomize: color-only", color)
+      return
+    }
+
+    // otherwise pick 3 or 4 textures
+    const count = Math.random() < 0.5 ? 3 : 4
+    // shuffle and pick `count` textures
+    const shuffled = [...TEXTURE_FILENAMES].sort(() => 0.5 - Math.random())
+    const chosen = shuffled.slice(0, count)
+
+    // apply the color and the first texture as the current applied texture
+    applyColorToSelectedMesh(color)
+    // slight delay helps ensure color application completes before texture override
+    setTimeout(() => {
+      applyTextureToSelectedMesh(chosen[0])
+    }, 50)
+
+    setRandomTextureSet(chosen)
+    console.log("[v0] Randomize: color + textures", color, chosen)
+  }
+
+  // Apply a flat color to the planks mesh (Modern_Living_Room_Planks_0)
   const applyColorToSelectedMesh = (colorHex: string) => {
-    if (!selectedMesh) return
-    const meshInfo = meshes.find((m) => m.name === selectedMesh)
-    if (!meshInfo) return
+    const targetName = "Modern_Living_Room_Planks_0"
+    // prefer explicit planks mesh, fallback to selectedMesh if present
+    const meshInfo = meshes.find((m) => m.name === targetName) || (selectedMesh ? meshes.find((m) => m.name === selectedMesh) : undefined)
+    if (!meshInfo) {
+      console.warn("[v0] applyColor: target mesh not found:", targetName)
+      return
+    }
 
     const clearTextureMaps = (mat: any) => {
       if (!mat) return
@@ -365,14 +412,17 @@ export default function RoomVisualizer() {
 
     setSelectedColor(colorHex)
     setSelectedTexture(null)
-    console.log("[v0] Applied color to mesh:", selectedMesh, colorHex)
+    console.log("[v0] Applied color to mesh:", meshInfo.name, colorHex)
   }
 
   // Apply a texture (image URL) to the currently selected mesh
   const applyTextureToSelectedMesh = (textureFilename: string) => {
-    if (!selectedMesh) return
-    const meshInfo = meshes.find((m) => m.name === selectedMesh)
-    if (!meshInfo) return
+    const targetName = "Modern_Living_Room_Planks_0"
+    const meshInfo = meshes.find((m) => m.name === targetName) || (selectedMesh ? meshes.find((m) => m.name === selectedMesh) : undefined)
+    if (!meshInfo) {
+      console.warn("[v0] applyTexture: target mesh not found:", targetName)
+      return
+    }
 
     const textureUrl = "/textures/" + encodeURIComponent(textureFilename)
     const loader = new THREE.TextureLoader()
@@ -385,16 +435,35 @@ export default function RoomVisualizer() {
         } catch (e) {
           // ignore if sRGBEncoding is not available
         }
+        // leave tex.flipY at default; removed FlipY toggle for deterministic behavior
+        tex.needsUpdate = true
         tex.wrapS = THREE.RepeatWrapping
         tex.wrapT = THREE.RepeatWrapping
 
-        // Try to proportionally scale the texture based on the mesh bounding box
+        // Try to proportionally scale the texture based on the mesh bounding box.
+        // Heuristic: if the mesh is flat in Y (small height) treat it as a floor -> use X/Z.
+        // Otherwise treat it as a vertical surface -> use X/Y.
         try {
           const box = new THREE.Box3().setFromObject(meshInfo.mesh)
           const size = box.getSize(new THREE.Vector3())
-          // If the mesh has a meaningful size, use X and Z as UV scale (common for floor/planks)
-          const repeatX = Math.max(1, Math.round(size.x))
-          const repeatY = Math.max(1, Math.round(size.z || size.y))
+
+          const eps = 1e-3
+          const isFlatHorizontal = size.y <= Math.max(eps, Math.min(size.x, size.z) * 0.25)
+
+          let repeatX = Math.max(1, Math.round(size.x || 1))
+          let repeatY: number
+          if (isFlatHorizontal) {
+            // floor / plank: X across, Z depth
+            repeatY = Math.max(1, Math.round(size.z || 1))
+          } else {
+            // wall / vertical: X across, Y up
+            repeatY = Math.max(1, Math.round(size.y || 1))
+          }
+
+          // limit extremes so textures don't explode
+          repeatX = Math.min(repeatX, 100)
+          repeatY = Math.min(repeatY, 100)
+
           tex.repeat.set(repeatX, repeatY)
         } catch (e) {
           tex.repeat.set(1, 1)
@@ -416,9 +485,25 @@ export default function RoomVisualizer() {
             )
           }
 
-          // apply the texture map
+
+          // apply the texture map and side based on toggles
           if ("map" in mat) mat.map = tex
           else (mat as any).map = tex
+          try {
+            // keep material double-sided by default so textures remain visible
+            mat.side = THREE.DoubleSide
+          } catch {}
+
+          // log the material type for debugging
+          try {
+            console.log(`[v0] applyTexture: applying to material ${mat.type || mat.constructor?.name} on mesh '${meshInfo.name}'`)
+          } catch {}
+
+          // If material side is not set or is back-facing, make it double-sided so
+          // textures remain visible even if normals are inverted in the source mesh.
+          try {
+            mat.side = mat.side ?? THREE.DoubleSide
+          } catch {}
 
           // ensure base color is white so texture isn't tinted
           if ("color" in mat) mat.color = new THREE.Color(0xffffff)
@@ -430,6 +515,22 @@ export default function RoomVisualizer() {
           mat.needsUpdate = true
         }
 
+        // Ensure the geometry has reasonable normals; if the source model has inverted
+        // normals the texture will appear on the underside — recomputing vertex normals
+        // often fixes that (this is non-destructive for most meshes).
+        try {
+          const geom = meshInfo.mesh.geometry as THREE.BufferGeometry
+          if (geom && !(geom as any).attributes?.normal) {
+            ;(geom as any).computeVertexNormals?.()
+          } else if (geom) {
+            // compute anyway to ensure normals orientation is consistent
+            ;(geom as any).computeVertexNormals?.()
+          }
+        } catch (err) {
+          // non-fatal
+          console.warn("[v0] computeVertexNormals failed", err)
+        }
+
         if (Array.isArray(meshInfo.mesh.material)) {
           meshInfo.mesh.material.forEach((m) => applyMap(m))
         } else {
@@ -438,7 +539,7 @@ export default function RoomVisualizer() {
 
         setSelectedTexture(textureFilename)
         setSelectedColor(null)
-        console.log("[v0] Applied texture to mesh:", selectedMesh, textureUrl)
+        console.log("[v0] Applied texture to mesh:", meshInfo.name, textureUrl, "hasUV:", !!hasUV)
       },
       undefined,
       (err) => {
@@ -663,25 +764,11 @@ export default function RoomVisualizer() {
 
   return (
     <div className="flex h-screen bg-background relative">
-      <input ref={fileInputRef} type="file" accept=".glb,.gltf" className="hidden" onChange={handleFileUpload} />
-
       <div className="absolute top-6 left-6 z-30 w-64 bg-card border border-border rounded-lg shadow-lg flex flex-col overflow-hidden">
-        <Button
-          className="h-14 rounded-none border-0 bg-primary text-primary-foreground hover:bg-primary/90 justify-start px-4 text-sm"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Upload className="mr-2 h-4 w-4" />
-          {t.upload3DModel}
-          <ChevronRight className="ml-auto h-4 w-4" />
-        </Button>
 
         <button
           className="h-14 border-b border-border hover:bg-accent transition-colors flex items-center px-4 text-left"
-          onClick={() => {
-            const currentIndex = flooringOptions.findIndex((f) => f.id === selectedFlooring.id)
-            const nextIndex = (currentIndex + 1) % flooringOptions.length
-            setSelectedFlooring(flooringOptions[nextIndex])
-          }}
+          onClick={() => randomizeFloorAppearance()}
         >
           <Shuffle className="mr-2 h-4 w-4 text-primary" />
           <div className="flex-1">
@@ -702,7 +789,7 @@ export default function RoomVisualizer() {
       </div>
 
       <div className="flex-1 relative min-h-0 flex flex-col">
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 flex gap-2 bg-card rounded-lg shadow-lg p-2 border border-border">
+  <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10 flex gap-2 bg-card rounded-lg shadow-lg p-2 border border-border">
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowDebugPanel(!showDebugPanel)}>
             <List className="h-4 w-4" />
           </Button>
@@ -725,12 +812,27 @@ export default function RoomVisualizer() {
           </Button>
           <div className="h-6 w-px bg-border" />
           <LanguageSelector />
+          {/* exposure UI removed as requested; renderer exposure remains set to default 0.25 in state */}
         </div>
 
         <div className="flex-1 relative overflow-hidden bg-muted">
-          <Canvas camera={{ position: [0, 2, 5], fov: 50 }} shadows>
+          <Canvas
+            camera={{ position: [0, 2, 5], fov: 50 }}
+            shadows
+            onCreated={({ gl }) => {
+              try {
+                ;(gl as any).physicallyCorrectLights = true
+                ;(gl as any).outputEncoding = (THREE as any).sRGBEncoding
+                ;(gl as any).toneMapping = (THREE as any).ACESFilmicToneMapping
+                ;(gl as any).toneMappingExposure = exposure
+                rendererRef.current = gl as any
+              } catch (e) {
+                console.warn("WebGL init warning:", e)
+              }
+            }}
+          >
             {/* Reduced lighting: lower intensities to avoid over-bright scene */}
-            <ambientLight intensity={0.25} />
+            <ambientLight intensity={0.12} />
             {/* Directional light softened and shadows disabled to reduce harsh contrast */}
             <directionalLight position={[10, 10, 5]} intensity={0.6} castShadow={false} />
             {/* Softer fill/spot light */}
@@ -738,17 +840,15 @@ export default function RoomVisualizer() {
 
             <Suspense fallback={null}>
               {modelUrl && (
-                <Bounds fit clip observe margin={1.2}>
+                <Bounds fit clip margin={1.2}>
                   <Center>
                     <Model
                       url={modelUrl}
                       onMeshesExtracted={handleMeshesExtracted}
-                      hoveredMesh={hoveredMesh}
                       selectedMesh={selectedMesh}
                       onMeshClick={handleMeshClick}
                       hiddenMeshes={hiddenMeshes}
                     />
-                    <MeshHighlighter meshes={meshes} hoveredMesh={hoveredMesh} selectedMesh={selectedMesh} />
                   </Center>
                 </Bounds>
               )}
@@ -756,8 +856,15 @@ export default function RoomVisualizer() {
               <Environment preset="studio" background={false} />
             </Suspense>
 
-            <OrbitControls enableDamping dampingFactor={0.05} />
-            <CameraController targetMesh={zoomToMesh} />
+            <CameraConstraints minY={0.5} controlsRef={orbitControlsRef} />
+            <OrbitControls
+              ref={orbitControlsRef}
+              enableDamping
+              dampingFactor={0.05}
+              // Prevent rotating under the model (don't allow polar angle > 90deg)
+              minPolarAngle={0.1}
+              maxPolarAngle={Math.PI / 2 - 0.02}
+            />
             {showGrid && <gridHelper args={[20, 20, 0x888888, 0x444444]} />}
           </Canvas>
 
@@ -766,10 +873,6 @@ export default function RoomVisualizer() {
               <div className="flex flex-col items-center gap-4">
                 <Upload className="h-16 w-16 text-muted-foreground" />
                 <p className="text-lg font-medium">{t.noModelLoaded}</p>
-                <Button onClick={() => fileInputRef.current?.click()}>
-                  <Upload className="mr-2 h-4 w-4" />
-                  {t.upload3DModel}
-                </Button>
               </div>
             </div>
           )}
@@ -820,12 +923,8 @@ export default function RoomVisualizer() {
                   className={`px-4 py-3 border-b border-border cursor-pointer transition-colors ${
                     selectedMesh === mesh.name
                       ? "bg-green-500/20 border-l-4 border-l-green-500"
-                      : hoveredMesh === mesh.name
-                        ? "bg-primary/10 border-l-4 border-l-primary"
-                        : "hover:bg-accent"
+                      : "hover:bg-accent"
                   } ${hiddenMeshes.has(mesh.name) ? "opacity-50" : ""}`}
-                  onMouseEnter={() => setHoveredMesh(mesh.name)}
-                  onMouseLeave={() => setHoveredMesh(null)}
                   onClick={() => handleMeshClick(mesh.name)}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -874,8 +973,8 @@ export default function RoomVisualizer() {
       <div className="absolute top-6 right-6 z-30 w-72 bg-card border border-border p-4 flex flex-col gap-4 rounded-lg shadow-lg overflow-hidden max-h-[calc(100vh-48px)]">
         {selectedMesh && (
           <Card className="p-3 bg-primary/10 border-primary">
-            <div className="text-sm font-medium mb-2">{t.selectedMesh}</div>
-            <div className="text-xs font-mono bg-background/50 p-2 rounded">{selectedMesh}</div>
+            <div className="text-sm font-medium mb-2">Editing Planks Texture</div>
+            <div className="text-xs font-mono bg-background/50 p-2 rounded truncate" title={selectedMesh}>{selectedMesh}</div>
 
             {/* Color palette */}
             <div className="mt-3">
@@ -908,29 +1007,7 @@ export default function RoomVisualizer() {
             <div className="mt-3">
               <div className="text-xs font-medium mb-2">Textures</div>
               <div className="grid grid-cols-4 gap-2 max-h-36 overflow-auto">
-                {[
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_2.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_3.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_5.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_6.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_8.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_9.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_10.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_11.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_12.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_13.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_14.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_15.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_16.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_17.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_18.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_19.jpeg",
-                  "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_20.jpeg",
-                ].map((fn) => {
+                {TEXTURE_FILENAMES.map((fn) => {
                   const url = "/textures/" + encodeURIComponent(fn)
                   return (
                     <button key={fn} onClick={() => applyTextureToSelectedMesh(fn)} className="w-full">
@@ -942,11 +1019,8 @@ export default function RoomVisualizer() {
             </div>
 
             <div className="flex gap-2 mt-3">
-              <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="flex-1">
+              <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full">
                 Save texture
-              </Button>
-              <Button variant="ghost" size="sm" className="w-28" onClick={() => setSelectedMesh(null)}>
-                {t.deselect}
               </Button>
             </div>
           </Card>
@@ -1004,7 +1078,6 @@ export default function RoomVisualizer() {
                     setModelUrl(m.path)
                     setMeshes([])
                     setSelectedMesh(null)
-                    setHoveredMesh(null)
                     console.log("[v0] switched model to:", m.name)
                   }}
                   className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
