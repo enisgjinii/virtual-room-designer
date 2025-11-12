@@ -410,7 +410,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											}`}
 										>
 											{k.imageUrl && (
-												<div className={`w-20 h-12 rounded-md overflow-hidden bg-muted/20`}> 
+												<div className={`w-20 h-28 rounded-md overflow-hidden bg-muted/20`}> 
 													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" />
 												</div>
 											)}
