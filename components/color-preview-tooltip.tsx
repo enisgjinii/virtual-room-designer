@@ -21,17 +21,12 @@ export function ColorPreviewTooltip({ colorName, imageUrl, children }: ColorPrev
     >
       {children}
       
-      {/* Tooltip - Opens to the LEFT */}
+      {/* Tooltip - Opens ABOVE */}
       {isHovered && (
-        <div className="fixed md:absolute right-full mr-3 top-1/2 -translate-y-1/2 z-[9999] pointer-events-none animate-in fade-in slide-in-from-right-2 duration-200">
-          <Card className="w-72 sm:w-80 bg-card border-2 border-primary/20 shadow-2xl overflow-hidden backdrop-blur-sm">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-amber-500/10 to-amber-600/10 px-4 py-3 border-b border-border">
-              <h3 className="text-base sm:text-lg font-bold text-foreground truncate">{colorName}</h3>
-            </div>
-            
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[9999] pointer-events-none animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <div className="bg-card border border-border shadow-xl rounded-lg overflow-hidden">
             {/* Image */}
-            <div className="relative w-full aspect-[4/3] bg-muted">
+            <div className="relative w-40 aspect-square bg-muted">
               {!imageError ? (
                 <img
                   src={imageUrl}
@@ -42,26 +37,24 @@ export function ColorPreviewTooltip({ colorName, imageUrl, children }: ColorPrev
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <div className="text-center p-4">
-                    <div className="text-4xl mb-2">🎨</div>
-                    <p className="text-sm">Preview not available</p>
+                  <div className="text-center p-2">
+                    <div className="text-3xl mb-1">🎨</div>
+                    <p className="text-xs">No preview</p>
                   </div>
                 </div>
               )}
             </div>
             
-            {/* Footer */}
-            <div className="px-4 py-2.5 bg-muted/30 text-center">
-              <p className="text-xs text-muted-foreground">
-                Material preview
-              </p>
+            {/* Text below image */}
+            <div className="px-3 py-2 bg-card">
+              <p className="text-xs italic text-center text-muted-foreground truncate">{colorName}</p>
             </div>
-          </Card>
+          </div>
           
-          {/* Arrow pointing RIGHT */}
-          <div className="absolute left-full top-1/2 -translate-y-1/2 ml-[-1px]">
-            <div className="w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-border"></div>
-            <div className="absolute top-1/2 -translate-y-1/2 left-0 ml-[-1px] w-0 h-0 border-t-[7px] border-t-transparent border-b-[7px] border-b-transparent border-l-[7px] border-l-card"></div>
+          {/* Arrow pointing DOWN */}
+          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-[-1px]">
+            <div className="w-0 h-0 border-l-6 border-l-transparent border-r-6 border-r-transparent border-t-6 border-t-border"></div>
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 mt-[-1px] w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px] border-t-card"></div>
           </div>
         </div>
       )}

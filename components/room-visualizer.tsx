@@ -389,22 +389,22 @@ export default function RoomVisualizer() {
     { id: "3cm-shelves", nameKey: "thickness3cmShelves", icon: Ruler },
   ]
 
-  // Color options with labels and preview images
+  // Color options with labels and preview images (local)
   const COLOR_OPTIONS = [
-    { id: "#FFFFFF", nameKey: "white", bestseller: true, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-weiss.jpg" },
-    { id: "#F5F5DC", nameKey: "alpineWhite", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-alpinweiss.jpg" },
-    { id: "#D3D3D3", nameKey: "greyWhite", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-weissgrau.jpg" },
-    { id: "#E5E5E5", nameKey: "whiteLaminated", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-weiss.jpg" },
-    { id: "#808080", nameKey: "grey", bestseller: true, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-grau.jpg" },
-    { id: "#696969", nameKey: "greyLaminated", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-grau.jpg" },
-    { id: "#2F4F4F", nameKey: "basaltGrey", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-anthrazit.jpg" },
-    { id: "#000000", nameKey: "black", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-schwarz.jpg" },
-    { id: "#1C1C1C", nameKey: "blackLaminated", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-schwarz.jpg" },
-    { id: "#FFFACD", nameKey: "cream", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-creme.jpg" },
-    { id: "#F5DEB3", nameKey: "sandBeige", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-sandbeige.jpg" },
-    { id: "#8B4513", nameKey: "brownRed", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-rotbraun.jpg" },
-    { id: "#DEB887", nameKey: "oak", bestseller: true, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-eiche.jpg" },
-    { id: "#654321", nameKey: "walnut", bestseller: false, imageUrl: "https://images.pickawood.com/gfx/conf/pfc_material_images/egger-nussbaum.jpg" },
+    { id: "#FFFFFF", nameKey: "white", bestseller: true, imageUrl: "/images/materials/egger-weiss.jpg" },
+    { id: "#F5F5DC", nameKey: "alpineWhite", bestseller: false, imageUrl: "/images/materials/egger-alpinweiss.jpg" },
+    { id: "#D3D3D3", nameKey: "greyWhite", bestseller: false, imageUrl: "/images/materials/egger-lichtgrau.jpg" },
+    { id: "#E5E5E5", nameKey: "whiteLaminated", bestseller: false, imageUrl: "/images/materials/egger-weiss.jpg" },
+    { id: "#808080", nameKey: "grey", bestseller: true, imageUrl: "/images/materials/egger-grau.jpg" },
+    { id: "#696969", nameKey: "greyLaminated", bestseller: false, imageUrl: "/images/materials/egger-grau.jpg" },
+    { id: "#2F4F4F", nameKey: "basaltGrey", bestseller: false, imageUrl: "/images/materials/egger-anthrazit.jpg" },
+    { id: "#000000", nameKey: "black", bestseller: false, imageUrl: "/images/materials/egger-schwarz.jpg" },
+    { id: "#1C1C1C", nameKey: "blackLaminated", bestseller: false, imageUrl: "/images/materials/egger-schwarz.jpg" },
+    { id: "#FFFACD", nameKey: "cream", bestseller: false, imageUrl: "/images/materials/egger-creme.jpg" },
+    { id: "#F5DEB3", nameKey: "sandBeige", bestseller: false, imageUrl: "/images/materials/egger-sandbeige.jpg" },
+    { id: "#8B4513", nameKey: "brownRed", bestseller: false, imageUrl: "/images/materials/egger-rotbraun.jpg" },
+    { id: "#DEB887", nameKey: "oak", bestseller: true, imageUrl: "/images/materials/egger-eiche.jpg" },
+    { id: "#654321", nameKey: "walnut", bestseller: false, imageUrl: "/images/materials/egger-nussbaum.jpg" },
   ]
 
   // User-friendly names for textures
