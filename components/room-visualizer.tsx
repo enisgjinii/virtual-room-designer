@@ -971,155 +971,36 @@ export default function RoomVisualizer() {
       )}
 
       <div className="absolute top-6 right-6 z-30 w-72 bg-card border border-border p-4 flex flex-col gap-4 rounded-lg shadow-lg overflow-hidden max-h-[calc(100vh-48px)]">
-        {selectedMesh && (
-          <Card className="p-3 bg-primary/10 border-primary">
-            <div className="text-sm font-medium mb-2">Editing Planks Texture</div>
-            <div className="text-xs font-mono bg-background/50 p-2 rounded truncate" title={selectedMesh}>{selectedMesh}</div>
+        <Card className="p-3">
+          <div className="text-sm font-medium mb-2">Editing Planks Texture</div>
+          <div className="text-xs font-mono bg-background/50 p-2 rounded truncate">Modern_Living_Room_Planks_0</div>
 
-            {/* Color palette */}
-            <div className="mt-3">
-              <div className="text-xs font-medium mb-2">Colors</div>
-              <div className="flex gap-2 flex-wrap">
-                {[
-                  "#ffffff",
-                  "#f5f5f5",
-                  "#e5ddd1",
-                  "#c4b5a0",
-                  "#a78b6e",
-                  "#6b5448",
-                  "#333333",
-                  "#000000",
-                  "#ec008c",
-                  "#00aaff",
-                ].map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => applyColorToSelectedMesh(c)}
-                    className={`w-8 h-8 rounded-full border-2 ${selectedColor === c ? "ring-2 ring-primary" : "border-border"}`}
-                    style={{ backgroundColor: c }}
-                    aria-label={`color-${c}`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Textures gallery */}
-            <div className="mt-3">
-              <div className="text-xs font-medium mb-2">Textures</div>
-              <div className="grid grid-cols-4 gap-2 max-h-36 overflow-auto">
-                {TEXTURE_FILENAMES.map((fn) => {
-                  const url = "/textures/" + encodeURIComponent(fn)
-                  return (
-                    <button key={fn} onClick={() => applyTextureToSelectedMesh(fn)} className="w-full">
-                      <img src={url} alt={fn} className={`w-full h-12 object-cover rounded ${selectedTexture === fn ? "ring-2 ring-primary" : "border border-border"}`} />
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="flex gap-2 mt-3">
-              <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full">
-                Save texture
-              </Button>
-            </div>
-          </Card>
-        )}
-
-        <div className="flex flex-col items-center gap-2">
-          <div
-            className="w-24 h-24 rounded-full shadow-lg border-4 border-border"
-            style={{ backgroundColor: selectedFlooring.color }}
-          />
-          <h2 className="text-base font-medium text-center">{t.floorings[selectedFlooring.nameKey]}</h2>
-        </div>
-
-        <Card className="p-3 space-y-2 bg-muted/50">
-          <div className="text-xs font-medium text-muted-foreground">
-            {t.laminate} - {selectedFlooring.code}
+          <div className="mt-3">
+            <div className="text-xs font-medium mb-2">Colors</div>
+            {/* intentionally left blank: only a header is shown per user request */}
           </div>
 
-          <div className="flex items-center gap-2 text-sm">
-            <Grid3x3 className="h-4 w-4 text-muted-foreground" />
-            <span>{selectedFlooring.dimensions}</span>
-          </div>
-
-          <div className="flex items-start gap-2 text-sm">
-            <svg
-              className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            <span className="text-xs leading-relaxed">{t[selectedFlooring.featureKey]}</span>
-          </div>
-        </Card>
-
-        <Button
-          variant="outline"
-          className="w-full border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium bg-transparent"
-        >
-          {t.moreInfo}
-        </Button>
-
-        <div className="flex-1 overflow-auto">
-          <h3 className="text-sm font-medium mb-3">{t.otherOptions}</h3>
-
-          {/* Model selector - only the two provided models are exposed */}
-          <div className="mb-4">
-            <div className="text-xs font-medium text-muted-foreground mb-2">Models</div>
-            <div className="space-y-2">
-              {availableModels.map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => {
-                    setModelUrl(m.path)
-                    setMeshes([])
-                    setSelectedMesh(null)
-                    console.log("[v0] switched model to:", m.name)
-                  }}
-                  className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
-                    modelUrl === m.path ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
-                  }`}
+          <div className="mt-3">
+            <div className="text-xs font-medium mb-2">Textures</div>
+            <div className="grid grid-cols-1 gap-1 max-h-64 overflow-auto text-xs font-mono">
+              {TEXTURE_FILENAMES.map((fn) => (
+                <div
+                  key={fn}
+                  className="truncate cursor-pointer hover:bg-muted/50 p-1 rounded"
+                  onClick={() => applyTextureToSelectedMesh(fn)}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">{m.name}</div>
-                      <div className="text-xs text-muted-foreground truncate">{m.path}</div>
-                    </div>
-                  </div>
-                </button>
+                  {fn}
+                </div>
               ))}
             </div>
           </div>
 
-          <div className="space-y-2">
-            {flooringOptions.map((option) => (
-              <button
-                key={option.id}
-                onClick={() => setSelectedFlooring(option)}
-                className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
-                  selectedFlooring.id === option.id
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-primary/50"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-10 h-10 rounded-full border-2 border-border flex-shrink-0"
-                    style={{ backgroundColor: option.color }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">{t.floorings[option.nameKey]}</div>
-                    <div className="text-xs text-muted-foreground truncate">{option.code.split("|")[1]?.trim()}</div>
-                  </div>
-                </div>
-              </button>
-            ))}
+          <div className="flex gap-2 mt-3">
+            <Button variant="default" size="sm" onClick={() => saveCurrentTexture()} className="w-full">
+              Save texture
+            </Button>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   )
