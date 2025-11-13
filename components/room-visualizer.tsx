@@ -230,6 +230,65 @@ function Model({
   )
 }
 
+// Small animated banner that counts days from 0 to targetDays
+function ReadyInDaysBanner({ targetDays = 42 }: { targetDays?: number }) {
+  const [display, setDisplay] = useState(0)
+  const rafRef = useRef<number | null>(null)
+  const bannerRef = useRef<HTMLDivElement | null>(null)
+  const [shouldRun, setShouldRun] = useState(false)
+
+  // Start animation only when banner becomes visible in viewport
+  useEffect(() => {
+    const el = bannerRef.current
+    if (!el) return
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setShouldRun(true)
+            obs.disconnect()
+          }
+        })
+      },
+      { threshold: 0.2 }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!shouldRun) return
+    let start: number | null = null
+    const duration = 2000 // animate over 2 seconds
+    const step = (timestamp: number) => {
+      if (!start) start = timestamp
+      const elapsed = timestamp - start
+      const progress = Math.min(1, elapsed / duration)
+      setDisplay(Math.round(progress * targetDays))
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(step)
+      }
+    }
+    rafRef.current = requestAnimationFrame(step)
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
+  }, [shouldRun, targetDays])
+
+  return (
+    <div ref={bannerRef} className="bg-gradient-to-r from-amber-400 to-amber-500 text-black px-4 py-3 rounded-lg text-center mb-4">
+      <div className="text-sm font-semibold mb-1">Your order is going to be ready in</div>
+      <div className="text-2xl font-bold">{display} days</div>
+      <div className="mt-3 h-2 bg-white/30 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-white transition-all"
+          style={{ width: `${Math.round((display / targetDays) * 100)}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
 function MeshHighlighter({
   meshes,
   selectedMesh,
@@ -309,6 +368,9 @@ export default function RoomVisualizer() {
   const [mobileTab, setMobileTab] = useState<"design" | "appearance" | "checkout" | null>(null)
   // nested tab for appearance panel (colors or textures)
   const [appearanceTab, setAppearanceTab] = useState<"colors" | "textures">("colors")
+  // feature flags to hide materials/appearance UI when not needed
+  const showMaterials = false
+  const showAppearance = false
   // Loading state for 3D model
   const [isModelLoading, setIsModelLoading] = useState(true)
   const [showContactModal, setShowContactModal] = useState(false)
@@ -1238,30 +1300,32 @@ export default function RoomVisualizer() {
             </Button>
           </div>
 
-          {/* Materials Section */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-foreground">{t.materials}</h4>
-            <div className="grid grid-cols-2 gap-2">
-              {MATERIALS.map((material) => {
-                const isSelected = selectedMaterial === material.id
-                const Icon = material.icon
-                return (
-                  <button
-                    key={material.id}
-                    onClick={() => setSelectedMaterial(material.id)}
-                    className={`flex items-center gap-2 px-3 py-3 rounded-lg border-2 transition-all text-sm font-medium ${
-                      isSelected
-                        ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-                        : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 flex-shrink-0" />
-                    <span className="truncate">{String(t[material.nameKey as keyof typeof t])}</span>
-                  </button>
-                )
-              })}
+          {/* Materials Section (removed) */}
+          {showMaterials && (
+            <div className="space-y-3">
+              <h4 className="text-sm font-bold text-foreground">{t.materials}</h4>
+              <div className="grid grid-cols-2 gap-2">
+                {MATERIALS.map((material) => {
+                  const isSelected = selectedMaterial === material.id
+                  const Icon = material.icon
+                  return (
+                    <button
+                      key={material.id}
+                      onClick={() => setSelectedMaterial(material.id)}
+                      className={`flex items-center gap-2 px-3 py-3 rounded-lg border-2 transition-all text-sm font-medium ${
+                        isSelected
+                          ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+                          : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5 flex-shrink-0" />
+                      <span className="truncate">{String(t[material.nameKey as keyof typeof t])}</span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Thickness Section */}
           <div className="space-y-3">
@@ -1290,8 +1354,9 @@ export default function RoomVisualizer() {
         </div>
       </div>
 
-      {/* Appearance Panel - Colors & Textures - mobile/tablet only */}
-      <div
+  {/* Appearance Panel - Colors & Textures - mobile/tablet only */}
+  {showAppearance && (
+  <div
         className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
           mobileTab === "appearance" ? "translate-y-0" : "translate-y-full"
         }`}
@@ -1426,8 +1491,11 @@ export default function RoomVisualizer() {
           )}
         </div>
       </div>
+      )}
 
-      {/* Checkout Panel - mobile/tablet only */}
+      {/* Checkout Panel - Order & Quote - mobile/tablet only */}
+
+
       <div
         className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
           mobileTab === "checkout" ? "translate-y-0" : "translate-y-full"
@@ -1441,30 +1509,8 @@ export default function RoomVisualizer() {
             </Button>
           </div>
 
-          {/* Promotional Banner */}
-          <div className="bg-gradient-to-r from-amber-400 to-amber-500 text-black px-4 py-3 rounded-lg text-center mb-4">
-            <div className="text-xs font-bold mb-1">
-              {t.saveUpTo}
-            </div>
-            <div className="flex items-center justify-center gap-2 text-sm font-bold">
-              <div className="bg-white/90 px-2 py-1 rounded">
-                <span className="text-lg">01</span>
-                <span className="text-xs ml-0.5">{t.days}</span>
-              </div>
-              <div className="bg-white/90 px-2 py-1 rounded">
-                <span className="text-lg">05</span>
-                <span className="text-xs ml-0.5">{t.hours}</span>
-              </div>
-              <div className="bg-white/90 px-2 py-1 rounded">
-                <span className="text-lg">23</span>
-                <span className="text-xs ml-0.5">{t.minutes}</span>
-              </div>
-              <div className="bg-white/90 px-2 py-1 rounded">
-                <span className="text-lg">43</span>
-                <span className="text-xs ml-0.5">{t.seconds}</span>
-              </div>
-            </div>
-          </div>
+          {/* Ready-in-days animated banner (replaces countdown) */}
+          <ReadyInDaysBanner targetDays={56} />
 
           {/* Price Display */}
           <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg mb-4">
@@ -1597,9 +1643,8 @@ export default function RoomVisualizer() {
       </div>
 
       {/* Debug panel hidden in production - logic kept for development */}
-
       {/* Right sidebar - Responsive Modern E-commerce Style */}
-      <div className="hidden md:block fixed md:absolute top-0 md:top-6 right-0 md:right-6 z-30 w-full md:w-96 lg:w-80 xl:w-96 h-full md:h-auto md:max-h-[calc(100vh-48px)] bg-card border-l md:border border-border md:rounded-xl shadow-2xl overflow-visible">
+    <div className="hidden md:block fixed md:absolute top-0 md:top-6 right-0 md:right-6 z-30 w-full md:w-96 lg:w-80 xl:w-96 h-full md:h-auto md:max-h-[calc(100vh-48px)] bg-card border-l md:border border-border md:rounded-xl shadow-2xl overflow-visible">
         <div className="overflow-y-auto overflow-x-visible h-full md:max-h-[calc(100vh-48px)] p-4 md:p-6 space-y-4 md:space-y-6 pb-24 md:pb-6 rounded-xl">
           
           {/* Header */}
@@ -1618,73 +1663,77 @@ export default function RoomVisualizer() {
             onApply={handleConfiguratorApply}
           />
 
-          {/* Materials Section */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">{t.materials}</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {MATERIALS.map((material) => {
-                const isSelected = selectedMaterial === material.id
-                const Icon = material.icon
-                return (
-                  <button
-                    key={material.id}
-                    onClick={() => setSelectedMaterial(material.id)}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-                      isSelected
-                        ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-                        : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">{String(t[material.nameKey as keyof typeof t])}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Colors Section */}
-          <div className="space-y-3 overflow-visible">
-            <h3 className="text-sm font-bold text-foreground">{t.colors}</h3>
-            <div className="grid grid-cols-2 gap-2 overflow-visible">
-              {COLOR_OPTIONS.map((color) => {
-                const isSelected = selectedColor === color.id
-                const colorName = String(t[color.nameKey as keyof typeof t])
-                return (
-                  <ColorPreviewTooltip
-                    key={color.id}
-                    colorName={colorName}
-                    imageUrl={color.imageUrl}
-                  >
+          {/* Thickness Section (removed) */}
+          {showMaterials && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-foreground">{t.materialThickness}</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {THICKNESSES.map((thickness) => {
+                  const isSelected = selectedThickness === thickness.id
+                  const Icon = thickness.icon
+                  return (
                     <button
-                      onClick={() => applyColorToSelectedMesh(color.id)}
-                      className={`group relative flex items-center gap-2 px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium w-full ${
+                      key={thickness.id}
+                      onClick={() => setSelectedThickness(thickness.id)}
+                      className={`flex items-center gap-2 px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
                         isSelected
-                          ? "bg-amber-500/10 border-amber-500 shadow-md"
+                          ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
                           : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
                       }`}
                     >
-                      {color.bestseller && (
-                        <div className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm z-10">
-                          ★ BEST
-                        </div>
-                      )}
-                      <div
-                        className="h-5 w-5 rounded-full border-2 border-border flex-shrink-0"
-                        style={{ backgroundColor: color.id }}
-                      />
-                      <span className="truncate">{colorName}</span>
-                      {isSelected && (
-                        <div className="ml-auto">
-                          <div className="h-2 w-2 rounded-full bg-amber-500" />
-                        </div>
-                      )}
+                      <Icon className="h-4 w-4 flex-shrink-0" />
+                      <span className="truncate">{String(t[thickness.nameKey as keyof typeof t])}</span>
                     </button>
-                  </ColorPreviewTooltip>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* Colors Section (removed) */}
+          {showMaterials && (
+            <div className="space-y-3 overflow-visible">
+              <h3 className="text-sm font-bold text-foreground">{t.colors}</h3>
+              <div className="grid grid-cols-2 gap-2 overflow-visible">
+                {COLOR_OPTIONS.map((color) => {
+                  const isSelected = selectedColor === color.id
+                  const colorName = String(t[color.nameKey as keyof typeof t])
+                  return (
+                    <ColorPreviewTooltip
+                      key={color.id}
+                      colorName={colorName}
+                      imageUrl={color.imageUrl}
+                    >
+                      <button
+                        onClick={() => applyColorToSelectedMesh(color.id)}
+                        className={`group relative flex items-center gap-2 px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium w-full ${
+                          isSelected
+                            ? "bg-amber-500/10 border-amber-500 shadow-md"
+                            : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+                        }`}
+                      >
+                        {color.bestseller && (
+                          <div className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm z-10">
+                            ★ BEST
+                          </div>
+                        )}
+                        <div
+                          className="h-5 w-5 rounded-full border-2 border-border flex-shrink-0"
+                          style={{ backgroundColor: color.id }}
+                        />
+                        <span className="truncate">{colorName}</span>
+                        {isSelected && (
+                          <div className="ml-auto">
+                            <div className="h-2 w-2 rounded-full bg-amber-500" />
+                          </div>
+                        )}
+                      </button>
+                    </ColorPreviewTooltip>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Thickness Section */}
           <div className="space-y-3">
@@ -1775,30 +1824,8 @@ export default function RoomVisualizer() {
 
           {/* Pricing Section */}
           <div className="space-y-4 pt-4 border-t-2 border-border">
-            {/* Promotional Banner */}
-            <div className="bg-gradient-to-r from-amber-400 to-amber-500 text-black px-4 py-3 rounded-lg text-center">
-              <div className="text-xs font-bold mb-1">
-                {t.saveUpTo}
-              </div>
-              <div className="flex items-center justify-center gap-2 text-sm font-bold">
-                <div className="bg-white/90 px-2 py-1 rounded">
-                  <span className="text-lg">01</span>
-                  <span className="text-xs ml-0.5">{t.days}</span>
-                </div>
-                <div className="bg-white/90 px-2 py-1 rounded">
-                  <span className="text-lg">05</span>
-                  <span className="text-xs ml-0.5">{t.hours}</span>
-                </div>
-                <div className="bg-white/90 px-2 py-1 rounded">
-                  <span className="text-lg">23</span>
-                  <span className="text-xs ml-0.5">{t.minutes}</span>
-                </div>
-                <div className="bg-white/90 px-2 py-1 rounded">
-                  <span className="text-lg">43</span>
-                  <span className="text-xs ml-0.5">{t.seconds}</span>
-                </div>
-              </div>
-            </div>
+            {/* Ready-in-days animated banner (replaces countdown) */}
+            <ReadyInDaysBanner targetDays={56} />
 
             {/* Price Display */}
             <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg">

@@ -78,45 +78,46 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		updateRulerPosition(e)
 	}
 
-	const updateRulerPosition = (e: React.MouseEvent) => {
+	const updateRulerPosition = (e: React.MouseEvent | MouseEvent) => {
 		if (!rulerRef.current) return
-		
+
 		const rect = rulerRef.current.getBoundingClientRect()
 		const x = e.clientX - rect.left
+		// clamp and convert to 0..1
 		const percentage = Math.max(0, Math.min(1, x / rect.width))
-		
-		// Specific positions: 100, 120, 150, 180
-		const positions = [100, 120, 150, 180]
-		const step = Math.round(percentage * 3) // 3 intervals for 4 positions
-		const newPosition = positions[Math.min(step, positions.length - 1)]
-		setRulerPosition(newPosition)
-	}
 
-	const handleMouseMove = (e: React.MouseEvent) => {
-		if (isDragging) {
-			updateRulerPosition(e)
+		// Positions (as fraction of the width) corresponding to 100,120,150,180
+		// computed from (value - 100) / 80 -> [0, 0.25, 0.625, 1]
+		const pos100 = 0
+		const pos120 = 0.25
+		const pos150 = 0.625
+		const pos180 = 1
+
+		// Use midpoints between positions as breakpoints so snapping is symmetric
+		const mid100_120 = (pos100 + pos120) / 2 // 0.125
+		const mid120_150 = (pos120 + pos150) / 2 // 0.4375
+		const mid150_180 = (pos150 + pos180) / 2 // 0.8125
+
+		let newPosition = 100
+		if (percentage < mid100_120) {
+			newPosition = 100
+		} else if (percentage < mid120_150) {
+			newPosition = 120
+		} else if (percentage < mid150_180) {
+			newPosition = 150
+		} else {
+			newPosition = 180
 		}
-	}
 
-	const handleMouseUp = () => {
-		setIsDragging(false)
+		setRulerPosition(newPosition)
 	}
 
 	// Add global mouse event listeners when dragging
 	React.useEffect(() => {
 		const handleGlobalMouseMove = (e: MouseEvent) => {
+			// reuse the same logic as updateRulerPosition so behavior is consistent
 			if (isDragging) {
-				const rect = rulerRef.current?.getBoundingClientRect()
-				if (rect) {
-					const x = e.clientX - rect.left
-					const percentage = Math.max(0, Math.min(1, x / rect.width))
-					
-					// Specific positions: 100, 120, 150, 180
-					const positions = [100, 120, 150, 180]
-					const step = Math.round(percentage * 3) // 3 intervals for 4 positions
-					const newPosition = positions[Math.min(step, positions.length - 1)]
-					setRulerPosition(newPosition)
-				}
+				updateRulerPosition(e)
 			}
 		}
 
@@ -291,8 +292,6 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											ref={rulerRef}
 											className="relative cursor-pointer select-none"
 											onMouseDown={handleMouseDown}
-											onMouseMove={handleMouseMove}
-											onMouseUp={handleMouseUp}
 											style={{ height: '60px' }}
 										>
 											{/* Main ruler line */}
@@ -319,7 +318,12 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											<div 
 												className="absolute top-2 w-1 h-8 bg-amber-500 rounded-full cursor-move shadow-lg transition-all duration-100 hover:bg-amber-400"
 												style={{ 
-													left: `${((rulerPosition - 100) / 80) * 100}%`,
+													left: `${
+														rulerPosition === 100 ? 0 :
+														rulerPosition === 120 ? 25 :
+														rulerPosition === 150 ? 62.5 :
+														100
+													}%`,
 													transform: 'translateX(-50%)'
 												}}
 											>
