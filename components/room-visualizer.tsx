@@ -349,6 +349,7 @@ export default function RoomVisualizer() {
   const [hiddenMeshes, setHiddenMeshes] = useState<Set<string>>(new Set())
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selectedMaterial, setSelectedMaterial] = useState<string>("melamine-premium")
+  const [selectedTexture, setSelectedTexture] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   // Flooring configuration state
   const [flooringConfig, setFlooringConfig] = useState<any>(null)
@@ -1002,7 +1003,7 @@ export default function RoomVisualizer() {
 
       {/* Design Panel - Materials & Thickness - mobile/tablet only */}
       <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
+        className={`lg:hidden fixed bottom-16 left-0 right-0 z-[9999] pointer-events-auto bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
           mobileTab === "design" ? "translate-y-0" : "translate-y-full"
         }`}
       >
@@ -1047,7 +1048,7 @@ export default function RoomVisualizer() {
 
 
       <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
+        className={`lg:hidden fixed bottom-16 left-0 right-0 z-[9999] pointer-events-auto bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
           mobileTab === "appearance" ? "translate-y-0" : "translate-y-full"
         }`}
       >
