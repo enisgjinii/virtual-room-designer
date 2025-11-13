@@ -534,30 +534,29 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Brushing</p>
-								<div className="flex gap-2">
-									<button
-										onClick={() => setBrushing("brushed")}
-										className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-											brushing === "brushed"
-												? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-												: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-										}`}
-									>
-										Brushed
-									</button>
-									<button
-										onClick={() => setBrushing("none")}
-										className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-											brushing === "none"
-												? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-												: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-										}`}
-									>
-										No Brushing
-									</button>
+								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+									{[
+										{ id: 'brushed', label: 'Brushed', src: '/images/materials/brushed.png' },
+										{ id: 'none', label: 'No Brushing', src: '/images/materials/no-brushing.png' },
+									].map((b) => (
+										<button
+											key={b.id}
+											onClick={() => setBrushing(b.id)}
+											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 text-xs font-medium w-full ${
+												brushing === b.id
+													? 'bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md'
+													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50'
+											}`}>
+											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
+												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" />
+											</div>
+											<div className="text-[11px] truncate text-center">{b.label}</div>
+										</button>
+									))}
 								</div>
 							</div>
-						)}
+							)}
+							
 
 						{/* Apply Button */}
 						<div className="pt-2">
