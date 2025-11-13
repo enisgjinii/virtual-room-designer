@@ -55,15 +55,15 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	]
 
 	const finishesSolid = [
-		{ id: "raw", label: "Raw (16 mm)" },
-		{ id: "varnished", label: "Varnished (15 mm)", variants: ["Natural Varnish Mat", "Atacama", "Alabaster", "Karamel"] },
-		{ id: "oiled", label: "Oiled (15 mm)", variants: ["Natural Oil Mat", "Atacama", "Alabaster", "Karamel"] },
+		{ id: "raw", label: "Raw (16 mm)", imageUrl: "/images/materials/brut.png" },
+		{ id: "varnished", label: "Varnished (15 mm)", variants: ["Natural Varnish Mat", "Atacama", "Alabaster", "Karamel"], imageUrl: "/images/materials/vernis.png" },
+		{ id: "oiled", label: "Oiled (15 mm)", variants: ["Natural Oil Mat", "Atacama", "Alabaster", "Karamel"], imageUrl: "/images/materials/huile.png" },
 	]
 
 	const finishesEngineering = [
-		{ id: "raw", label: "Raw (Brut)" },
-		{ id: "varnished", label: "Varnished (UV Verni)", variants: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"] },
-		{ id: "oiled", label: "Oiled (UV Huilé)", variants: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"] },
+		{ id: "raw", label: "Raw (Brut)", imageUrl: "/images/materials/brut.png" },
+		{ id: "varnished", label: "Varnished (UV Verni)", variants: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"], imageUrl: "/images/materials/vernis.png" },
+		{ id: "oiled", label: "Oiled (UV Huilé)", variants: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"], imageUrl: "/images/materials/huile.png" },
 	]
 
 	const knotOptions = [
@@ -434,7 +434,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Knots</p>
-								<div className="flex gap-2 flex-wrap">
+								<div className="grid grid-cols-3 gap-3">
 									{knotOptions.map((k) => (
 										<button
 											key={k.id}
@@ -461,37 +461,24 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Finish</p>
-								<div className="flex gap-2 flex-wrap">
+								<div className="grid grid-cols-3 gap-3">
 									{(mode === "solid" ? finishesSolid : finishesEngineering).map((f) => (
-										<div key={f.id} className="flex flex-col gap-1">
-											<button
-												onClick={() => { setFinish(f.id); setFinishVariant(null) }}
-												className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-													finish === f.id
-														? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-														: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-												}`}
-											>
-												{f.label}
-											</button>
-											{f.variants && finish === f.id && (
-												<div className="flex gap-1 flex-wrap ml-2">
-													{f.variants.map((v: string) => (
-														<button
-															key={v}
-															onClick={() => setFinishVariant(v)}
-															className={`px-2 py-1 rounded-full border-2 transition-all duration-200 text-[10px] font-medium h-6 ${
-																finishVariant === v
-																	? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-																	: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-															}`}
-														>
-															{v}
-														</button>
-													))}
+										<button
+											key={f.id}
+											onClick={() => { setFinish(f.id); setFinishVariant(null) }}
+											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 text-xs font-medium ${
+												finish === f.id
+													? "bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+													: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+											}`}
+										>
+											{f.imageUrl && (
+												<div className={`w-20 h-28 rounded-md overflow-hidden bg-muted/20`}>
+													<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" />
 												</div>
 											)}
-										</div>
+											<div className="text-[11px] truncate text-center">{f.label}</div>
+										</button>
 									))}
 								</div>
 							</div>
@@ -631,7 +618,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 								{pattern && (
 									<div className="mb-4">
 										<p className="text-sm font-medium mb-2">Step 4 — Knot Category</p>
-										<div className="flex gap-2">
+										<div className="grid grid-cols-3 gap-3">
 											{knotOptions.map((k) => (
 												<Button key={k.id} onClick={() => setKnotCategory(k.id)} variant={knotCategory === k.id ? "default" : "ghost"} size="sm">☑ {k.label}</Button>
 											))}
@@ -642,9 +629,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 								{pattern && (
 									<div className="mb-4">
 										<p className="text-sm font-medium mb-2">Step 5 — Finish</p>
-										<div className="flex gap-2 flex-wrap">
+										<div className="grid grid-cols-3 gap-3">
 											{(mode === "solid" ? finishesSolid : finishesEngineering).map((f) => (
-												<div key={f.id} className="border rounded p-2">
+												<div key={f.id}>
 													<Button onClick={() => { setFinish(f.id); setFinishVariant(null) }} variant={finish === f.id ? "default" : "ghost"} size="sm">☑ {f.label}</Button>
 													{f.variants && finish === f.id && (
 														<div className="flex gap-2 mt-2 flex-wrap">
