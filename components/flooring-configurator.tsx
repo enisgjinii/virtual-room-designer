@@ -176,6 +176,11 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 									src="/images/materials/parquet-massif.jpg"
 									alt="Solid Wood Flooring"
 									className="w-full h-full object-cover"
+									width={320}
+									height={240}
+									loading="eager"
+									decoding="async"
+									fetchPriority="high"
 								/>
 							</div>
 							<div className="text-center">
@@ -204,6 +209,11 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 									src="/images/materials/contrecolles.jpg"
 									alt="Engineered Wood Flooring"
 									className="w-full h-full object-cover"
+									width={320}
+									height={240}
+									loading="eager"
+									decoding="async"
+									fetchPriority="high"
 								/>
 							</div>
 							<div className="text-center">
@@ -260,6 +270,10 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 														src={patternImage}
 														alt={`${p} Pattern`}
 														className="w-full h-full object-cover"
+														loading="lazy"
+														decoding="async"
+														width={300}
+														height={300}
 													/>
 												</div>
 											)}
@@ -449,7 +463,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										>
 											{k.imageUrl && (
 												<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}> 
-													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" />
+													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 												</div>
 											)}
 											<div className="text-[11px] truncate text-center">{k.label}</div>
@@ -476,7 +490,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											>
 												{f.imageUrl && (
 													<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-														<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" />
+														<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 													</div>
 												)}
 												<div className="text-[11px] truncate text-center">{f.label}</div>
@@ -523,7 +537,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50'
 											}`}>
 											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" />
+												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 											</div>
 											<div className="text-[11px] truncate text-center">{b.label}</div>
 										</button>
@@ -548,7 +562,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50'
 											}`}>
 											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" />
+												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 											</div>
 											<div className="text-[11px] truncate text-center">{b.label}</div>
 										</button>
@@ -682,7 +696,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 												<div key={b.id}>
 													<Button onClick={() => setBevel(b.id)} variant={bevel === b.id ? 'default' : 'ghost'} size="sm" className="flex flex-col items-center gap-2 p-3 rounded-xl w-full">
 														<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-															<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" />
+															<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 														</div>
 														<div className="text-[11px] truncate text-center mt-1">{b.label}</div>
 													</Button>
