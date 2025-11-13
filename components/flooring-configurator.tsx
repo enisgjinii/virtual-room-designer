@@ -83,8 +83,10 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	}
 
 	const getNearestRulerValue = (percentage: number) => {
-		// percentage in 0..1
-		const positions = RULER_VALUES.map((v) => ({ v, p: RULER_POS_PERCENTS[v] / 100 }))
+		// Build positions array from the RULER_VALUES and RULER_POS_PERCENTS mapping.
+		// Convert percent keys (0..100) to a 0..1 scale to match the incoming `percentage`.
+		const positions = RULER_VALUES.map((v) => ({ v, p: (RULER_POS_PERCENTS[v] ?? 0) / 100 }))
+
 		let best = positions[0]
 		let bestDist = Math.abs(percentage - best.p)
 		for (let i = 1; i < positions.length; i++) {
@@ -225,7 +227,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{/* Pattern */}
 						<div className="space-y-2">
 							<p className="text-xs text-muted-foreground">Pattern</p>
-							<div className="grid grid-cols-3 gap-3">
+							<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
 								{(mode === "solid" ? solidPatterns : engineeringPatterns).map((p) => {
 									const getPatternImage = (pattern: string) => {
 										switch (pattern) {
@@ -434,7 +436,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Knots</p>
-								<div className="grid grid-cols-3 gap-3">
+								<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
 									{knotOptions.map((k) => (
 										<button
 											key={k.id}
@@ -446,7 +448,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											}`}
 										>
 											{k.imageUrl && (
-												<div className={`w-20 h-28 rounded-md overflow-hidden bg-muted/20`}> 
+												<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}> 
 													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" />
 												</div>
 											)}
@@ -461,54 +463,78 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Finish</p>
-								<div className="grid grid-cols-3 gap-3">
+								<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
 									{(mode === "solid" ? finishesSolid : finishesEngineering).map((f) => (
-										<button
-											key={f.id}
-											onClick={() => { setFinish(f.id); setFinishVariant(null) }}
-											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 text-xs font-medium ${
-												finish === f.id
-													? "bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-													: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-											}`}
-										>
-											{f.imageUrl && (
-												<div className={`w-20 h-28 rounded-md overflow-hidden bg-muted/20`}>
-													<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" />
+										<div key={f.id} className="flex flex-col items-center">
+											<button
+												onClick={() => { setFinish(f.id); setFinishVariant(null) }}
+												className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 text-xs font-medium w-full ${
+													finish === f.id
+														? "bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+														: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+												}`}
+											>
+												{f.imageUrl && (
+													<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
+														<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" />
+													</div>
+												)}
+												<div className="text-[11px] truncate text-center">{f.label}</div>
+											</button>
+
+											{f.variants && finish === f.id && (
+												<div className="flex gap-2 mt-2 flex-wrap justify-center w-full">
+													{f.variants.map((v: string) => (
+														<button
+															key={v}
+															onClick={() => setFinishVariant(v)}
+															className={`px-2 py-1 rounded-full text-[11px] border-2 transition-all duration-150 ${
+																finishVariant === v
+																	? "bg-amber-500/10 border-amber-500 text-amber-700"
+																	: "bg-background border-border hover:border-amber-500/50"
+															}`}
+														>
+															{v}
+														</button>
+													))}
 												</div>
 											)}
-											<div className="text-[11px] truncate text-center">{f.label}</div>
-										</button>
+										</div>
 									))}
 								</div>
 							</div>
 						)}
 
-						{/* Bevel & Brushing */}
+						{/* Bevel */}
 						{pattern && (
 							<div className="space-y-2">
-								<p className="text-xs text-muted-foreground">Bevel & Brushing</p>
-								<div className="flex gap-2 flex-wrap">
-									<button
-										onClick={() => setBevel("4V")}
-										className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-											bevel === "4V"
-												? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-												: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-										}`}
-									>
-										4V Bevel
-									</button>
-									<button
-										onClick={() => setBevel("none")}
-										className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-											bevel === "none"
-												? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-												: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-										}`}
-									>
-										No Bevel
-									</button>
+								<p className="text-xs text-muted-foreground">Bevel</p>
+								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+									{[
+										{ id: '4V', label: '4V Bevel', src: '/images/materials/Capture d’écran 2025-11-13 à 00.50.42.png' },
+										{ id: 'none', label: 'No Bevel', src: '/images/materials/Capture d’écran 2025-11-13 à 00.50.34 (1).png' },
+									].map((b) => (
+										<button
+											key={b.id}
+											onClick={() => setBevel(b.id)}
+											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 text-xs font-medium w-full ${
+												bevel === b.id
+													? 'bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md'
+													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50'
+											}`}>
+											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
+												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" />
+											</div>
+											<div className="text-[11px] truncate text-center">{b.label}</div>
+										</button>
+									))}
+								</div>
+							</div>
+						)}
+						{pattern && (
+							<div className="space-y-2">
+								<p className="text-xs text-muted-foreground">Brushing</p>
+								<div className="flex gap-2">
 									<button
 										onClick={() => setBrushing("brushed")}
 										className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
@@ -648,10 +674,29 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 								{pattern && (
 									<div className="mb-4">
-										<p className="text-sm font-medium mb-2">Step 6 — Bevel & Brushing</p>
+										<p className="text-sm font-medium mb-2">Step 6 — Bevel</p>
+										<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+											{[
+												{ id: '4V', label: '4V Bevel', src: '/images/materials/Capture d’écran 2025-11-13 à 00.50.34 (1).png' },
+												{ id: 'none', label: 'Without Bevel', src: '/images/materials/Capture d’écran 2025-11-13 à 00.50.42.png' },
+											].map((b) => (
+												<div key={b.id}>
+													<Button onClick={() => setBevel(b.id)} variant={bevel === b.id ? 'default' : 'ghost'} size="sm" className="flex flex-col items-center gap-2 p-3 rounded-xl w-full">
+														<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
+															<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" />
+														</div>
+														<div className="text-[11px] truncate text-center mt-1">{b.label}</div>
+													</Button>
+												</div>
+											))}
+										</div>
+									</div>
+								)}
+
+								{pattern && (
+									<div className="mb-4">
+										<p className="text-sm font-medium mb-2">Step 7 — Brushing</p>
 										<div className="flex gap-2">
-											<Button onClick={() => setBevel("4V")} variant={bevel === "4V" ? "default" : "ghost"} size="sm">☑ 4V Bevel</Button>
-											<Button onClick={() => setBevel("none")} variant={bevel === "none" ? "default" : "ghost"} size="sm">☑ Without Bevel</Button>
 											<Button onClick={() => setBrushing("brushed")} variant={brushing === "brushed" ? "default" : "ghost"} size="sm">☑ Brushed</Button>
 											<Button onClick={() => setBrushing("none")} variant={brushing === "none" ? "default" : "ghost"} size="sm">☑ Without Brushed</Button>
 										</div>
