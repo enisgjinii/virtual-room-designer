@@ -73,65 +73,65 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	]
 
 	// Ruler interaction handlers
-	const handleMouseDown = (e: React.MouseEvent) => {
-		setIsDragging(true)
-		updateRulerPosition(e)
+	// Use pointer events so mouse + touch both work reliably.
+	const RULER_VALUES = [100, 120, 150, 180] as const
+	const RULER_POS_PERCENTS: Record<number, number> = {
+		100: 0,
+		120: 25,
+		150: 62.5,
+		180: 100,
 	}
 
-	const updateRulerPosition = (e: React.MouseEvent | MouseEvent) => {
-		if (!rulerRef.current) return
-
-		const rect = rulerRef.current.getBoundingClientRect()
-		const x = e.clientX - rect.left
-		// clamp and convert to 0..1
-		const percentage = Math.max(0, Math.min(1, x / rect.width))
-
-		// Positions (as fraction of the width) corresponding to 100,120,150,180
-		// computed from (value - 100) / 80 -> [0, 0.25, 0.625, 1]
-		const pos100 = 0
-		const pos120 = 0.25
-		const pos150 = 0.625
-		const pos180 = 1
-
-		// Use midpoints between positions as breakpoints so snapping is symmetric
-		const mid100_120 = (pos100 + pos120) / 2 // 0.125
-		const mid120_150 = (pos120 + pos150) / 2 // 0.4375
-		const mid150_180 = (pos150 + pos180) / 2 // 0.8125
-
-		let newPosition = 100
-		if (percentage < mid100_120) {
-			newPosition = 100
-		} else if (percentage < mid120_150) {
-			newPosition = 120
-		} else if (percentage < mid150_180) {
-			newPosition = 150
-		} else {
-			newPosition = 180
+	const getNearestRulerValue = (percentage: number) => {
+		// percentage in 0..1
+		const positions = RULER_VALUES.map((v) => ({ v, p: RULER_POS_PERCENTS[v] / 100 }))
+		let best = positions[0]
+		let bestDist = Math.abs(percentage - best.p)
+		for (let i = 1; i < positions.length; i++) {
+			const d = Math.abs(percentage - positions[i].p)
+			if (d < bestDist) {
+				best = positions[i]
+				bestDist = d
+			}
 		}
+		return best.v
+	}
 
+	const updateRulerPositionFromClientX = (clientX: number) => {
+		if (!rulerRef.current) return
+		const rect = rulerRef.current.getBoundingClientRect()
+		const x = clientX - rect.left
+		const percentage = Math.max(0, Math.min(1, x / rect.width))
+		const newPosition = getNearestRulerValue(percentage)
 		setRulerPosition(newPosition)
 	}
 
-	// Add global mouse event listeners when dragging
+	const handlePointerDown = (e: React.PointerEvent) => {
+		// capture pointer events so touch/mouse continues to work outside the target
+		(e.target as Element)?.setPointerCapture?.(e.pointerId)
+		setIsDragging(true)
+		updateRulerPositionFromClientX(e.clientX)
+	}
+
 	React.useEffect(() => {
-		const handleGlobalMouseMove = (e: MouseEvent) => {
-			// reuse the same logic as updateRulerPosition so behavior is consistent
-			if (isDragging) {
-				updateRulerPosition(e)
-			}
+		const handlePointerMove = (e: PointerEvent) => {
+			if (isDragging) updateRulerPositionFromClientX(e.clientX)
 		}
-
-		const handleGlobalMouseUp = () => {
+		const handlePointerUp = (e: PointerEvent) => {
 			setIsDragging(false)
+			try {
+				// release any pointer capture on the ruler element
+				rulerRef.current?.releasePointerCapture?.(e.pointerId)
+			} catch (err) {
+				// ignore
+			}
 		}
 
-		if (isDragging) {
-			document.addEventListener('mousemove', handleGlobalMouseMove)
-			document.addEventListener('mouseup', handleGlobalMouseUp)
-			return () => {
-				document.removeEventListener('mousemove', handleGlobalMouseMove)
-				document.removeEventListener('mouseup', handleGlobalMouseUp)
-			}
+		document.addEventListener('pointermove', handlePointerMove)
+		document.addEventListener('pointerup', handlePointerUp)
+		return () => {
+			document.removeEventListener('pointermove', handlePointerMove)
+			document.removeEventListener('pointerup', handlePointerUp)
 		}
 	}, [isDragging])
 
@@ -291,24 +291,41 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										<div 
 											ref={rulerRef}
 											className="relative cursor-pointer select-none"
-											onMouseDown={handleMouseDown}
-											style={{ height: '60px' }}
+											onPointerDown={handlePointerDown}
+											style={{ height: '60px', touchAction: 'none' }}
 										>
 											{/* Main ruler line */}
 											<div className="h-1 bg-amber-600 rounded-full mb-1 absolute top-8 left-0 right-0"></div>
 											
-											{/* Measurement marks */}
-											<div className="flex justify-between text-[8px] text-muted-foreground absolute top-0 left-0 right-0">
-												<span>100</span>
-												<span>120</span>
-												<span>150</span>
-												<span>180</span>
+											{/* Measurement marks (positioned using same percent mapping as the marker) */}
+											<div className="absolute top-0 left-0 right-0 pointer-events-none">
+												{RULER_VALUES.map((v) => (
+													<span
+														key={v}
+														className="text-[8px] text-muted-foreground"
+														style={{
+															position: 'absolute',
+															left: `${RULER_POS_PERCENTS[v]}%`,
+															transform: 'translateX(-50%)',
+														}}
+													>
+														{v}
+													</span>
+												))}
 											</div>
-											
-											{/* Tick marks */}
-											<div className="flex justify-between relative absolute top-8 left-0 right-0">
-												{Array.from({ length: 4 }, (_, i) => (
-													<div key={i} className="flex flex-col items-center">
+
+											{/* Tick marks (vertical lines) */}
+											<div className="absolute top-8 left-0 right-0 pointer-events-none">
+												{RULER_VALUES.map((v) => (
+													<div
+														key={v}
+														className="flex flex-col items-center"
+														style={{
+															position: 'absolute',
+															left: `${RULER_POS_PERCENTS[v]}%`,
+															transform: 'translateX(-50%)',
+														}}
+													>
 														<div className="w-px h-3 bg-amber-600"></div>
 													</div>
 												))}
@@ -318,13 +335,28 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											<div 
 												className="absolute top-2 w-1 h-8 bg-amber-500 rounded-full cursor-move shadow-lg transition-all duration-100 hover:bg-amber-400"
 												style={{ 
-													left: `${
-														rulerPosition === 100 ? 0 :
-														rulerPosition === 120 ? 25 :
-														rulerPosition === 150 ? 62.5 :
-														100
-													}%`,
+													left: `${RULER_POS_PERCENTS[rulerPosition] ?? 0}%`,
 													transform: 'translateX(-50%)'
+												}}
+												role="slider"
+												aria-valuemin={100}
+												aria-valuemax={180}
+												aria-valuenow={rulerPosition}
+												aria-label="Ruler value in millimeters"
+												tabIndex={0}
+												onKeyDown={(e) => {
+													if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+														// move to previous value
+														const idx = RULER_VALUES.indexOf(rulerPosition as any)
+														if (idx > 0) setRulerPosition(RULER_VALUES[idx - 1])
+													} else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+														const idx = RULER_VALUES.indexOf(rulerPosition as any)
+														if (idx < RULER_VALUES.length - 1) setRulerPosition(RULER_VALUES[idx + 1])
+													} else if (e.key === 'Home') {
+														setRulerPosition(RULER_VALUES[0])
+													} else if (e.key === 'End') {
+														setRulerPosition(RULER_VALUES[RULER_VALUES.length - 1])
+													}
 												}}
 											>
 												{/* Marker pointer */}

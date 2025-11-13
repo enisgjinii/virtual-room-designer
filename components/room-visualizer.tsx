@@ -348,15 +348,12 @@ export default function RoomVisualizer() {
   const [meshListExpanded, setMeshListExpanded] = useState(true)
   const [hiddenMeshes, setHiddenMeshes] = useState<Set<string>>(new Set())
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
-  const [selectedTexture, setSelectedTexture] = useState<string | null>(null)
   const [selectedMaterial, setSelectedMaterial] = useState<string>("melamine-premium")
-  const [selectedThickness, setSelectedThickness] = useState<string>("2cm")
   const [isSubmitting, setIsSubmitting] = useState(false)
   // Flooring configuration state
   const [flooringConfig, setFlooringConfig] = useState<any>(null)
   // removed debug toggles: FlipY and DoubleSide (keep behavior deterministic)
   const [exposure, setExposure] = useState<number>(0.25)
-  const [randomTextureSet, setRandomTextureSet] = useState<string[]>([])
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
 
   // Stable handler for configurator updates (prevents re-created inline arrow causing effect loops)
@@ -434,29 +431,6 @@ export default function RoomVisualizer() {
   }, [flooringConfig, meshes])
 
   // Randomize floor appearance: either color-only, or 1 color + N textures (N = 3 or 4)
-  const TEXTURE_FILENAMES = [
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_2.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_3.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_5.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_6.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_8.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_9.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_10.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_11.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_12.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_13.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_14.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_15.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_16.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_17.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_18.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_19.jpeg",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_20.jpeg",
-  ]
 
   // Small color palette used for manual selection and for randomize fallback
   const COLOR_PALETTE = [
@@ -482,13 +456,6 @@ export default function RoomVisualizer() {
     { id: "laminate", nameKey: "laminated", icon: Layers },
   ]
 
-  // Thickness options
-  const THICKNESSES = [
-    { id: "2cm", nameKey: "thickness2cm", icon: Ruler },
-    { id: "3cm", nameKey: "thickness3cm", icon: Ruler },
-    { id: "3cm-shelves", nameKey: "thickness3cmShelves", icon: Ruler },
-  ]
-
   // Color options with labels and preview images (only valid images)
   const COLOR_OPTIONS = [
     { id: "#FFFFFF", nameKey: "white", bestseller: true, imageUrl: "/images/materials/egger-weiss.jpg" },
@@ -500,31 +467,6 @@ export default function RoomVisualizer() {
     { id: "#DEB887", nameKey: "oak", bestseller: true, imageUrl: "/images/materials/egger-eiche.jpg" },
     { id: "#654321", nameKey: "walnut", bestseller: true, imageUrl: "/images/materials/egger-nussbaum.jpg" },
   ]
-
-  // User-friendly names for textures
-  const TEXTURE_NAMES: Record<string, string> = {
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg": "Wood Grain 1",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg": "Wood Grain 2",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_2.jpeg": "Wood Grain 3",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_3.jpeg": "Wood Grain 4",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_4.jpeg": "Wood Grain 5",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_5.jpeg": "Wood Grain 6",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_6.jpeg": "Wood Grain 7",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_7.jpeg": "Wood Grain 8",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_8.jpeg": "Wood Grain 9",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_9.jpeg": "Wood Grain 10",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_10.jpeg": "Wood Grain 11",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_11.jpeg": "Wood Grain 12",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_12.jpeg": "Wood Grain 13",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_13.jpeg": "Wood Grain 14",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_14.jpeg": "Wood Grain 15",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_15.jpeg": "Wood Grain 16",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_16.jpeg": "Wood Grain 17",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_17.jpeg": "Wood Grain 18",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_18.jpeg": "Wood Grain 19",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_19.jpeg": "Wood Grain 20",
-    "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_20.jpeg": "Wood Grain 21",
-  }
 
   const randomizeFloorAppearance = () => {
     // pick a random flooring option color from the palette in the right panel
@@ -542,31 +484,9 @@ export default function RoomVisualizer() {
     ]
     const color = palette[Math.floor(Math.random() * palette.length)]
 
-    // decide pattern: either color-only, or 1 color + 3 textures, or 1 color + 4 textures
-    const modePick = Math.random()
-    if (modePick < 0.33) {
-      // color only
-      applyColorToSelectedMesh(color)
-      setRandomTextureSet([])
-      console.log("[v0] Randomize: color-only", color)
-      return
-    }
-
-    // otherwise pick 3 or 4 textures
-    const count = Math.random() < 0.5 ? 3 : 4
-    // shuffle and pick `count` textures
-    const shuffled = [...TEXTURE_FILENAMES].sort(() => 0.5 - Math.random())
-    const chosen = shuffled.slice(0, count)
-
-    // apply the color and the first texture as the current applied texture
+    // apply color only
     applyColorToSelectedMesh(color)
-    // slight delay helps ensure color application completes before texture override
-    setTimeout(() => {
-      applyTextureToSelectedMesh(chosen[0])
-    }, 50)
-
-    setRandomTextureSet(chosen)
-    console.log("[v0] Randomize: color + textures", color, chosen)
+    console.log("[v0] Randomize: color-only", color)
   }
 
   // Apply a flat color to the planks mesh (Modern_Living_Room_Planks_0)
@@ -628,170 +548,11 @@ export default function RoomVisualizer() {
     }
 
     setSelectedColor(colorHex)
-    setSelectedTexture(null)
     console.log("[v0] Applied color to mesh:", meshInfo.name, colorHex)
   }
 
   // Apply a texture (image URL or filename) to the currently selected mesh
   // options: rotation (radians), repeat: [x,y]
-  const applyTextureToSelectedMesh = (textureFilename: string, options?: { rotation?: number; repeat?: [number, number] }) => {
-    const targetName = "Modern_Living_Room_Planks_0"
-    const meshInfo = meshes.find((m) => m.name === targetName) || (selectedMesh ? meshes.find((m) => m.name === selectedMesh) : undefined)
-    if (!meshInfo) {
-      console.warn("[v0] applyTexture: target mesh not found:", targetName)
-      return
-    }
-
-    // Allow passing absolute paths (starting with /) or texture filenames located in /textures
-    const textureUrl = textureFilename.startsWith("/")
-      ? textureFilename
-      : "/textures/" + encodeURIComponent(textureFilename)
-    const loader = new THREE.TextureLoader()
-    loader.load(
-      textureUrl,
-      (tex) => {
-        // ensure correct encoding for colors
-        try {
-          ;(tex as any).encoding = (THREE as any).sRGBEncoding ?? (tex as any).encoding
-        } catch (e) {
-          // ignore if sRGBEncoding is not available
-        }
-        // leave tex.flipY at default; removed FlipY toggle for deterministic behavior
-        tex.needsUpdate = true
-        tex.wrapS = THREE.RepeatWrapping
-        tex.wrapT = THREE.RepeatWrapping
-
-        // Try to proportionally scale the texture based on the mesh bounding box.
-        // Heuristic: if the mesh is flat in Y (small height) treat it as a floor -> use X/Z.
-        // Otherwise treat it as a vertical surface -> use X/Y.
-        try {
-          const box = new THREE.Box3().setFromObject(meshInfo.mesh)
-          const size = box.getSize(new THREE.Vector3())
-
-          const eps = 1e-3
-          const isFlatHorizontal = size.y <= Math.max(eps, Math.min(size.x, size.z) * 0.25)
-
-          let repeatX = Math.max(1, Math.round(size.x || 1))
-          let repeatY: number
-          if (isFlatHorizontal) {
-            // floor / plank: X across, Z depth
-            repeatY = Math.max(1, Math.round(size.z || 1))
-          } else {
-            // wall / vertical: X across, Y up
-            repeatY = Math.max(1, Math.round(size.y || 1))
-          }
-
-          // limit extremes so textures don't explode
-          repeatX = Math.min(repeatX, 100)
-          repeatY = Math.min(repeatY, 100)
-
-          // Allow caller to override repeat for pattern control
-          if (options?.repeat) {
-            tex.repeat.set(options.repeat[0], options.repeat[1])
-          } else {
-            tex.repeat.set(repeatX, repeatY)
-          }
-        } catch (e) {
-          tex.repeat.set(1, 1)
-        }
-
-        // attempt to improve filtering
-        try {
-          ;(tex as any).anisotropy = (tex as any).anisotropy ?? 4
-        } catch {}
-
-        const hasUV = (meshInfo.mesh.geometry as any)?.attributes?.uv
-
-        // Apply optional rotation (useful for pattern alignment like herringbone/chevron)
-        try {
-          if (options?.rotation) {
-            tex.center.set(0.5, 0.5)
-            tex.rotation = options.rotation
-          }
-        } catch (err) {
-          console.warn('[v0] Failed to apply texture rotation', err)
-        }
-
-        const applyMap = (mat: any) => {
-          if (!mat) return
-          // If the material uses vertex colors and no UVs, texture won't show correctly
-          if (!hasUV) {
-            console.warn(
-              `[v0] Applying texture to mesh '${meshInfo.name}' but geometry has no UVs; texture may not display correctly.`
-            )
-          }
-
-
-          // apply the texture map and side based on toggles
-          if ("map" in mat) mat.map = tex
-          else (mat as any).map = tex
-          try {
-            // keep material double-sided by default so textures remain visible
-            mat.side = THREE.DoubleSide
-          } catch {}
-
-          // log the material type for debugging
-          try {
-            console.log(`[v0] applyTexture: applying to material ${mat.type || mat.constructor?.name} on mesh '${meshInfo.name}'`)
-          } catch {}
-
-          // If material side is not set or is back-facing, make it double-sided so
-          // textures remain visible even if normals are inverted in the source mesh.
-          try {
-            mat.side = mat.side ?? THREE.DoubleSide
-          } catch {}
-
-          // ensure base color is white so texture isn't tinted
-          if ("color" in mat) mat.color = new THREE.Color(0xffffff)
-          else (mat as any).color = new THREE.Color(0xffffff)
-
-          // set common PBR defaults that make the texture visible
-          if ("roughness" in mat) mat.roughness = mat.roughness ?? 0.8
-          if ("metalness" in mat) mat.metalness = mat.metalness ?? 0
-          mat.needsUpdate = true
-        }
-
-        // Ensure the geometry has reasonable normals; if the source model has inverted
-        // normals the texture will appear on the underside — recomputing vertex normals
-        // often fixes that (this is non-destructive for most meshes).
-        try {
-          const geom = meshInfo.mesh.geometry as THREE.BufferGeometry
-          if (geom && !(geom as any).attributes?.normal) {
-            ;(geom as any).computeVertexNormals?.()
-          } else if (geom) {
-            // compute anyway to ensure normals orientation is consistent
-            ;(geom as any).computeVertexNormals?.()
-          }
-        } catch (err) {
-          // non-fatal
-          console.warn("[v0] computeVertexNormals failed", err)
-        }
-
-        if (Array.isArray(meshInfo.mesh.material)) {
-          meshInfo.mesh.material.forEach((m) => applyMap(m))
-        } else {
-          applyMap(meshInfo.mesh.material)
-        }
-
-        setSelectedTexture(textureFilename)
-        setSelectedColor(null)
-        console.log("[v0] Applied texture to mesh:", meshInfo.name, textureUrl, "hasUV:", !!hasUV)
-      },
-      undefined,
-      (err) => {
-        console.error("[v0] Failed to load texture:", textureUrl, err)
-      }
-    )
-  }
-
-  // Apply a random texture from the available options
-  const applyRandomTexture = () => {
-    if (TEXTURE_FILENAMES.length === 0) return
-    const randomIndex = Math.floor(Math.random() * TEXTURE_FILENAMES.length)
-    const randomTexture = TEXTURE_FILENAMES[randomIndex]
-    applyTextureToSelectedMesh(randomTexture)
-  }
-
   // Apply flooring configuration to the 3D model
   const applyFlooringConfiguration = (config: any) => {
     if (!config) return
@@ -804,31 +565,6 @@ export default function RoomVisualizer() {
     }
 
     console.log("[v0] Applying flooring configuration:", config)
-
-    // Map pattern to texture (prefer pattern images for visible tiling)
-    let textureFilename: string | null = null
-    let textureOptions: { rotation?: number; repeat?: [number, number] } | undefined = undefined
-    if (config.pattern) {
-      switch (config.pattern) {
-        case "Straight Plank":
-          // Use the straight-plank preview image which shows plank layout
-          textureFilename = "/images/materials/125-DSC07025.jpg"
-          // keep default repeat so the loader heuristics size it; allow moderate repeat for clarity
-          textureOptions = { repeat: [2, 2] }
-          break
-        case "Herringbone":
-          // Use the herringbone pattern preview image
-          textureFilename = "/images/materials/238-DSC06805.jpg"
-          // Herringbone often benefits from a higher tile count to avoid huge visible tiles
-          textureOptions = { rotation: 0, repeat: [3, 3] }
-          break
-        case "Chevron":
-          // Use the chevron pattern preview image
-          textureFilename = "/images/materials/222-DSC06838.jpg"
-          textureOptions = { rotation: 0, repeat: [3, 3] }
-          break
-      }
-    }
 
     // Map finish and finishVariant to color
     let colorHex = "#DEB887" // Default oak color
@@ -874,18 +610,10 @@ export default function RoomVisualizer() {
       }
     }
 
-    // Apply color first
+    // Apply color
     applyColorToSelectedMesh(colorHex)
 
-    // Apply texture if available
-    if (textureFilename) {
-      // Slight delay to ensure color application completes
-      setTimeout(() => {
-        applyTextureToSelectedMesh(textureFilename!, textureOptions)
-      }, 100)
-    }
-
-    console.log("[v0] Applied flooring config - Pattern:", config.pattern, "Color:", colorHex, "Texture:", textureFilename)
+    console.log("[v0] Applied flooring config - Color:", colorHex)
   }
 
   // Calculate price based on selections
@@ -902,15 +630,7 @@ export default function RoomVisualizer() {
       "laminate": -100,
     }
     
-    // Thickness pricing
-    const thicknessPrices: Record<string, number> = {
-      "2cm": 0,
-      "3cm": 200,
-      "3cm-shelves": 150,
-    }
-    
     basePrice += materialPrices[selectedMaterial] || 0
-    basePrice += thicknessPrices[selectedThickness] || 0
     
     return basePrice
   }
@@ -927,7 +647,6 @@ export default function RoomVisualizer() {
     try {
       const materialObj = MATERIALS.find(m => m.id === selectedMaterial)
       const colorObj = COLOR_OPTIONS.find(c => c.id === selectedColor)
-      const thicknessObj = THICKNESSES.find(t => t.id === selectedThickness)
       
       const configuration = {
         // Flooring specifications
@@ -943,8 +662,6 @@ export default function RoomVisualizer() {
         material: materialObj ? t[materialObj.nameKey as keyof typeof t] : "Not selected",
         // Appearance & finish
         color: colorObj ? t[colorObj.nameKey as keyof typeof t] : "Not selected",
-        texture: selectedTexture ? TEXTURE_NAMES[selectedTexture] || selectedTexture : "Not selected",
-        thickness: thicknessObj ? t[thicknessObj.nameKey as keyof typeof t] : "Not selected",
         estimatedPrice: `${calculatePrice()} €`,
       }
 
@@ -986,7 +703,6 @@ export default function RoomVisualizer() {
     try {
       const materialObj = MATERIALS.find(m => m.id === selectedMaterial)
       const colorObj = COLOR_OPTIONS.find(c => c.id === selectedColor)
-      const thicknessObj = THICKNESSES.find(t => t.id === selectedThickness)
       
       const configuration = {
         // Flooring specifications
@@ -1002,8 +718,6 @@ export default function RoomVisualizer() {
         material: materialObj ? t[materialObj.nameKey as keyof typeof t] : "Not selected",
         // Appearance & finish
         color: colorObj ? t[colorObj.nameKey as keyof typeof t] : "Not selected",
-        texture: selectedTexture ? TEXTURE_NAMES[selectedTexture] || selectedTexture : "Not selected",
-        thickness: thicknessObj ? t[thicknessObj.nameKey as keyof typeof t] : "Not selected",
         estimatedPrice: `${calculatePrice()} €`,
       }
 
@@ -1326,179 +1040,15 @@ export default function RoomVisualizer() {
               </div>
             </div>
           )}
-
-          {/* Thickness Section */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-foreground">{t.materialThickness}</h4>
-            <div className="grid grid-cols-1 gap-2">
-              {THICKNESSES.map((thickness) => {
-                const isSelected = selectedThickness === thickness.id
-                const Icon = thickness.icon
-                return (
-                  <button
-                    key={thickness.id}
-                    onClick={() => setSelectedThickness(thickness.id)}
-                    className={`flex items-center gap-2 px-4 py-3 rounded-lg border-2 transition-all text-sm font-medium ${
-                      isSelected
-                        ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-                        : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 flex-shrink-0" />
-                    <span className="text-left">{String(t[thickness.nameKey as keyof typeof t])}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
         </div>
       </div>
 
   {/* Appearance Panel - Colors & Textures - mobile/tablet only */}
-  {showAppearance && (
-  <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
-          mobileTab === "appearance" ? "translate-y-0" : "translate-y-full"
-        }`}
-      >
-        <div className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">Style & Appearance</h3>
-            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-
-          {/* Nested Tabs */}
-          <div className="flex gap-2 bg-muted p-1 rounded-lg">
-            <button
-              onClick={() => setAppearanceTab("colors")}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-md transition-all font-medium text-sm ${
-                appearanceTab === "colors"
-                  ? "bg-background shadow-sm text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Palette className="h-4 w-4" />
-              {t.colors}
-            </button>
-            <button
-              onClick={() => setAppearanceTab("textures")}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-md transition-all font-medium text-sm ${
-                appearanceTab === "textures"
-                  ? "bg-background shadow-sm text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <ImageIcon className="h-4 w-4" />
-              {t.textures}
-            </button>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="flex gap-2">
-            <Button
-              onClick={() => randomizeFloorAppearance()}
-              size="sm"
-              className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
-            >
-              <Shuffle className="h-4 w-4 mr-1" />
-              Randomize
-            </Button>
-            <Button
-              onClick={() => applyRandomTexture()}
-              size="sm"
-              variant="outline"
-              className="flex-1"
-            >
-              <ImageIcon className="h-4 w-4 mr-1" />
-              Random
-            </Button>
-          </div>
-
-          {/* Colors Tab Content */}
-          {appearanceTab === "colors" && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                {COLOR_OPTIONS.map((color) => {
-                  const isSelected = selectedColor === color.id
-                  const colorName = String(t[color.nameKey as keyof typeof t])
-                  return (
-                    <button
-                      key={color.id}
-                      onClick={() => applyColorToSelectedMesh(color.id)}
-                      className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg border-2 transition-all ${
-                        isSelected
-                          ? "border-primary bg-primary/10 shadow-md"
-                          : "border-border hover:border-primary/50 hover:bg-muted/50"
-                      }`}
-                    >
-                      {color.bestseller && (
-                        <div className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm z-10">
-                          ★
-                        </div>
-                      )}
-                      <div
-                        className="h-8 w-8 rounded-lg border-2 border-border flex-shrink-0"
-                        style={{ backgroundColor: color.id }}
-                      />
-                      <div className="flex-1 text-left">
-                        <div className="text-xs font-semibold truncate">{colorName}</div>
-                      </div>
-                      {isSelected && (
-                        <div className="h-2.5 w-2.5 rounded-full bg-primary flex-shrink-0" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Textures Tab Content */}
-          {appearanceTab === "textures" && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2">
-                {TEXTURE_FILENAMES.map((fn) => {
-                  const isSelected = selectedTexture === fn
-                  return (
-                    <button
-                      key={fn}
-                      className={`relative aspect-square rounded-lg border-2 overflow-hidden transition-all ${
-                        isSelected ? "border-primary ring-2 ring-primary" : "border-border hover:border-primary/50"
-                      }`}
-                      onClick={() => applyTextureToSelectedMesh(fn)}
-                    >
-                      <img
-                        src={`/textures/${encodeURIComponent(fn)}`}
-                        alt="Texture"
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
-                        }}
-                      />
-                      {isSelected && (
-                        <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                          <div className="h-3 w-3 rounded-full bg-primary" />
-                        </div>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-      )}
-
-      {/* Checkout Panel - Order & Quote - mobile/tablet only */}
 
 
       <div
         className={`lg:hidden fixed bottom-16 left-0 right-0 z-35 bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
-          mobileTab === "checkout" ? "translate-y-0" : "translate-y-full"
+          mobileTab === "appearance" ? "translate-y-0" : "translate-y-full"
         }`}
       >
         <div className="p-4">
@@ -1663,33 +1213,6 @@ export default function RoomVisualizer() {
             onApply={handleConfiguratorApply}
           />
 
-          {/* Thickness Section (removed) */}
-          {showMaterials && (
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-foreground">{t.materialThickness}</h3>
-              <div className="grid grid-cols-2 gap-2">
-                {THICKNESSES.map((thickness) => {
-                  const isSelected = selectedThickness === thickness.id
-                  const Icon = thickness.icon
-                  return (
-                    <button
-                      key={thickness.id}
-                      onClick={() => setSelectedThickness(thickness.id)}
-                      className={`flex items-center gap-2 px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-                        isSelected
-                          ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-                          : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 flex-shrink-0" />
-                      <span className="truncate">{String(t[thickness.nameKey as keyof typeof t])}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
           {/* Colors Section (removed) */}
           {showMaterials && (
             <div className="space-y-3 overflow-visible">
@@ -1735,86 +1258,12 @@ export default function RoomVisualizer() {
             </div>
           )}
 
-          {/* Thickness Section */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">{t.materialThickness}</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {THICKNESSES.map((thickness) => {
-                const isSelected = selectedThickness === thickness.id
-                const Icon = thickness.icon
-                return (
-                  <button
-                    key={thickness.id}
-                    onClick={() => setSelectedThickness(thickness.id)}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-                      isSelected
-                        ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-                        : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 flex-shrink-0" />
-                    <span className="truncate text-left">{String(t[thickness.nameKey as keyof typeof t])}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Textures Section */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <ImageIcon className="h-4 w-4" />
-              {t.textures}
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              {TEXTURE_FILENAMES.map((fn) => {
-                const isSelected = selectedTexture === fn
-                const displayName = TEXTURE_NAMES[fn] || `Texture ${fn.split('_').pop()?.split('.')[0] || fn}`
-                const isBestseller = displayName.includes("Oak") || displayName.includes("Chêne")
-                
-                return (
-                  <button
-                    key={fn}
-                    title={displayName}
-                    onClick={() => applyTextureToSelectedMesh(fn)}
-                    className={`group relative flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-200 ${
-                      isSelected 
-                        ? "bg-primary/10 border-2 border-primary shadow-lg ring-2 ring-primary/20" 
-                        : "bg-muted/30 border-2 border-transparent hover:border-primary/30 hover:bg-muted/50 hover:shadow-md"
-                    }`}
-                  >
-                    {isBestseller && (
-                      <div className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md z-10 flex items-center gap-1">
-                        ★ BEST
-                      </div>
-                    )}
-                    <div className={`relative w-full aspect-square rounded-lg overflow-hidden ${
-                      isSelected ? "ring-2 ring-primary" : ""
-                    }`}>
-                      <img
-                        src={`/textures/${encodeURIComponent(fn)}`}
-                        alt={displayName}
-                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-110"
-                        onError={(e) => {
-                          ;(e.currentTarget as HTMLImageElement).style.opacity = "0.35"
-                        }}
-                      />
-                    </div>
-                    <div className="text-xs font-medium text-center w-full truncate">
-                      {displayName}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
           {/* Quick Actions */}
           <div className="space-y-2 pt-4 border-t border-border">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => applyRandomTexture()}
+              onClick={() => randomizeFloorAppearance()}
               className="w-full justify-start gap-2 rounded-full"
             >
               <Shuffle className="h-4 w-4" />
