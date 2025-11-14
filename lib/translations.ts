@@ -195,7 +195,6 @@ export const translations = {
     seconds: "sec",
     freeDelivery: "Free delivery",
     deliveryTime: "delivery time 6 to 9 weeks",
-    taxIncluded: "VAT & eco-tax included",
     estimatedPrice: "Estimated Price",
     // Floating Price Table
     priceBreakdown: "Price Breakdown",
@@ -215,6 +214,9 @@ export const translations = {
     bevelCharge: "Bevel",
     finalPrice: "Price per m²",
     squareMeters: "Square Meters",
+    viewAllPrices: "📋 View All Prices",
+    completePriceList: "Complete Price List",
+    priceListDescription: "All available flooring prices by product type, dimensions, grade, and finish. Valid since",
   },
   fr: {
     uploadRoom: "Charger votre pièce",
@@ -410,7 +412,6 @@ export const translations = {
     seconds: "sec",
     freeDelivery: "Livraison offerte",
     deliveryTime: "délai de livraison 6 à 9 semaines",
-    taxIncluded: "TVA & éco-part incluses",
     estimatedPrice: "Prix estimé",
     // Floating Price Table
     priceBreakdown: "Détail des prix",
@@ -430,5 +431,8 @@ export const translations = {
     bevelCharge: "Chanfrein",
     finalPrice: "Prix par m²",
     squareMeters: "Mètres carrés",
+    viewAllPrices: "📋 Voir tous les prix",
+    completePriceList: "Liste de prix complète",
+    priceListDescription: "Tous les prix de revêtement disponibles par type de produit, dimensions, grade et finition. Valide depuis",
   },
 }
