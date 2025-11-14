@@ -48,13 +48,13 @@ export function ContactModal({ open, onClose, onSubmit, type, isSubmitting }: Co
 
     // Validate email format if provided
     if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = language === "en" ? "Invalid email format" : "Format d'email invalide"
+      newErrors.email = t.invalidEmail
       isValid = false
     }
 
     // Validate phone format if provided (basic validation)
     if (formData.phone.trim() && !/^[\d\s\+\-\(\)]+$/.test(formData.phone)) {
-      newErrors.phone = language === "en" ? "Invalid phone format" : "Format de téléphone invalide"
+      newErrors.phone = t.invalidPhone
       isValid = false
     }
 

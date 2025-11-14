@@ -231,7 +231,7 @@ function Model({
 }
 
 // Small animated banner that counts days from 0 to targetDays
-function ReadyInDaysBanner({ targetDays = 42 }: { targetDays?: number }) {
+function ReadyInDaysBanner({ targetDays = 42, t }: { targetDays?: number; t: any }) {
   const [display, setDisplay] = useState(0)
   const rafRef = useRef<number | null>(null)
   const bannerRef = useRef<HTMLDivElement | null>(null)
@@ -277,8 +277,8 @@ function ReadyInDaysBanner({ targetDays = 42 }: { targetDays?: number }) {
 
   return (
     <div ref={bannerRef} className="bg-gradient-to-r from-amber-400 to-amber-500 text-black px-4 py-3 rounded-lg text-center mb-4">
-      <div className="text-sm font-semibold mb-1">Your order is going to be ready in</div>
-      <div className="text-2xl font-bold">{display} days</div>
+      <div className="text-sm font-semibold mb-1">{t.orderReadyIn}</div>
+      <div className="text-2xl font-bold">{display} {t.days}</div>
       <div className="mt-3 h-2 bg-white/30 rounded-full overflow-hidden">
         <div
           className="h-full bg-white transition-all"
@@ -974,7 +974,7 @@ export default function RoomVisualizer() {
             onClick={() => setMobileTab(mobileTab === "design" ? null : "design")}
           >
             <Layers className="h-5 w-5" />
-            <span className="text-[10px] font-medium">Design</span>
+            <span className="text-[10px] font-medium">{t.design}</span>
           </button>
 
           <button
@@ -984,7 +984,7 @@ export default function RoomVisualizer() {
             onClick={() => setMobileTab(mobileTab === "appearance" ? null : "appearance")}
           >
             <Palette className="h-5 w-5" />
-            <span className="text-[10px] font-medium">Style</span>
+            <span className="text-[10px] font-medium">{t.style}</span>
           </button>
 
           <button
@@ -994,7 +994,7 @@ export default function RoomVisualizer() {
             onClick={() => setMobileTab(mobileTab === "checkout" ? null : "checkout")}
           >
             <Package className="h-5 w-5" />
-            <span className="text-[10px] font-medium">Order</span>
+            <span className="text-[10px] font-medium">{t.order}</span>
           </button>
         </div>
       </div>
@@ -1009,7 +1009,7 @@ export default function RoomVisualizer() {
       >
         <div className="p-4 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">Design Options</h3>
+            <h3 className="text-lg font-semibold">{t.designOptions}</h3>
             <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
               <X className="h-5 w-5" />
             </Button>
@@ -1061,7 +1061,7 @@ export default function RoomVisualizer() {
           </div>
 
           {/* Ready-in-days animated banner (replaces countdown) */}
-          <ReadyInDaysBanner targetDays={42} />
+          <ReadyInDaysBanner targetDays={42} t={t} />
 
           {/* Price Display */}
           <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg mb-4">
@@ -1275,7 +1275,7 @@ export default function RoomVisualizer() {
           {/* Pricing Section */}
           <div className="space-y-4 pt-4 border-t-2 border-border">
             {/* Ready-in-days animated banner (replaces countdown) */}
-            <ReadyInDaysBanner targetDays={42} />
+            <ReadyInDaysBanner targetDays={42} t={t} />
 
             {/* Price Display */}
             <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg">

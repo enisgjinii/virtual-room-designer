@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Card } from "@/components/ui/card"
+import { useLanguage } from "@/lib/language-context"
 
 interface ColorPreviewTooltipProps {
   colorName: string
@@ -12,6 +13,7 @@ interface ColorPreviewTooltipProps {
 export function ColorPreviewTooltip({ colorName, imageUrl, children }: ColorPreviewTooltipProps) {
   const [isHovered, setIsHovered] = useState(false)
   const [imageError, setImageError] = useState(false)
+  const { t } = useLanguage()
 
   return (
     <div
@@ -39,7 +41,7 @@ export function ColorPreviewTooltip({ colorName, imageUrl, children }: ColorPrev
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                   <div className="text-center p-2">
                     <div className="text-3xl mb-1">🎨</div>
-                    <p className="text-xs">No preview</p>
+                    <p className="text-xs">{t.noPreview}</p>
                   </div>
                 </div>
               )}
