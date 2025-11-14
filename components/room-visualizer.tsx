@@ -1061,7 +1061,7 @@ export default function RoomVisualizer() {
           </div>
 
           {/* Ready-in-days animated banner (replaces countdown) */}
-          <ReadyInDaysBanner targetDays={56} />
+          <ReadyInDaysBanner targetDays={42} />
 
           {/* Price Display */}
           <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg mb-4">
@@ -1275,7 +1275,7 @@ export default function RoomVisualizer() {
           {/* Pricing Section */}
           <div className="space-y-4 pt-4 border-t-2 border-border">
             {/* Ready-in-days animated banner (replaces countdown) */}
-            <ReadyInDaysBanner targetDays={56} />
+            <ReadyInDaysBanner targetDays={42} />
 
             {/* Price Display */}
             <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg">

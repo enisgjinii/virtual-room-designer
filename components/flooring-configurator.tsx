@@ -1,7 +1,7 @@
 // Cleaned single-file implementation
 "use client"
 
-import React, { useState, useRef } from "react"
+import React, { useState } from "react"
 import { Button } from "@/components/ui/button"
 
 type Mode = "solid" | "engineering"
@@ -15,9 +15,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	const [finishVariant, setFinishVariant] = useState<string | null>(null)
 	const [bevel, setBevel] = useState<string | null>(null)
 	const [brushing, setBrushing] = useState<string | null>(null)
-	const [rulerPosition, setRulerPosition] = useState<number>(120) // Default position at 120mm
-	const [isDragging, setIsDragging] = useState<boolean>(false)
-	const rulerRef = useRef<HTMLDivElement>(null)
+	const [rulerPosition] = useState<number>(120) // Default position at 120mm
 
 	// If inline and onApply is provided, propagate changes immediately so the 3D view updates
 	React.useEffect(() => {
@@ -72,8 +70,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		{ id: "with", label: "With Knots", imageUrl: "/images/materials/with knots.jpg" },
 	]
 
-	// Ruler interaction handlers
-	// Use pointer events so mouse + touch both work reliably.
+	// Ruler constants for display
 	const RULER_VALUES = [100, 120, 150, 180] as const
 	const RULER_POS_PERCENTS: Record<number, number> = {
 		100: 0,
@@ -81,61 +78,6 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		150: 62.5,
 		180: 100,
 	}
-
-	const getNearestRulerValue = (percentage: number) => {
-		// Build positions array from the RULER_VALUES and RULER_POS_PERCENTS mapping.
-		// Convert percent keys (0..100) to a 0..1 scale to match the incoming `percentage`.
-		const positions = RULER_VALUES.map((v) => ({ v, p: (RULER_POS_PERCENTS[v] ?? 0) / 100 }))
-
-		let best = positions[0]
-		let bestDist = Math.abs(percentage - best.p)
-		for (let i = 1; i < positions.length; i++) {
-			const d = Math.abs(percentage - positions[i].p)
-			if (d < bestDist) {
-				best = positions[i]
-				bestDist = d
-			}
-		}
-		return best.v
-	}
-
-	const updateRulerPositionFromClientX = (clientX: number) => {
-		if (!rulerRef.current) return
-		const rect = rulerRef.current.getBoundingClientRect()
-		const x = clientX - rect.left
-		const percentage = Math.max(0, Math.min(1, x / rect.width))
-		const newPosition = getNearestRulerValue(percentage)
-		setRulerPosition(newPosition)
-	}
-
-	const handlePointerDown = (e: React.PointerEvent) => {
-		// capture pointer events so touch/mouse continues to work outside the target
-		(e.target as Element)?.setPointerCapture?.(e.pointerId)
-		setIsDragging(true)
-		updateRulerPositionFromClientX(e.clientX)
-	}
-
-	React.useEffect(() => {
-		const handlePointerMove = (e: PointerEvent) => {
-			if (isDragging) updateRulerPositionFromClientX(e.clientX)
-		}
-		const handlePointerUp = (e: PointerEvent) => {
-			setIsDragging(false)
-			try {
-				// release any pointer capture on the ruler element
-				rulerRef.current?.releasePointerCapture?.(e.pointerId)
-			} catch (err) {
-				// ignore
-			}
-		}
-
-		document.addEventListener('pointermove', handlePointerMove)
-		document.addEventListener('pointerup', handlePointerUp)
-		return () => {
-			document.removeEventListener('pointermove', handlePointerMove)
-			document.removeEventListener('pointerup', handlePointerUp)
-		}
-	}, [isDragging])
 
 	function resetSteps() {
 		setPattern(null)
@@ -300,19 +242,17 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 								{/* Ruler Visualization */}
 								<div className="bg-muted/30 rounded-lg p-3 border">
 									<div className="text-center mb-2">
-										<span className="text-xs font-medium text-muted-foreground">Interactive Ruler (mm)</span>
+										<span className="text-xs font-medium text-muted-foreground">Width of the parquet</span>
 									</div>
 									<div className="relative">
 										{/* Ruler container */}
-										<div 
-											ref={rulerRef}
-											className="relative cursor-pointer select-none"
-											onPointerDown={handlePointerDown}
-											style={{ height: '60px', touchAction: 'none' }}
+										<div
+											className="relative"
+											style={{ height: '60px' }}
 										>
 											{/* Main ruler line */}
 											<div className="h-1 bg-amber-600 rounded-full mb-1 absolute top-8 left-0 right-0"></div>
-											
+
 											{/* Measurement marks (positioned using same percent mapping as the marker) */}
 											<div className="absolute top-0 left-0 right-0 pointer-events-none">
 												{RULER_VALUES.map((v) => (
@@ -346,50 +286,30 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 													</div>
 												))}
 											</div>
-											
-											{/* Draggable marker */}
-											<div 
-												className="absolute top-2 w-1 h-8 bg-amber-500 rounded-full cursor-move shadow-lg transition-all duration-100 hover:bg-amber-400"
-												style={{ 
+
+											{/* Static marker */}
+											<div
+												className="absolute top-2 w-1 h-8 bg-amber-500 rounded-full shadow-lg"
+												style={{
 													left: `${RULER_POS_PERCENTS[rulerPosition] ?? 0}%`,
 													transform: 'translateX(-50%)'
-												}}
-												role="slider"
-												aria-valuemin={100}
-												aria-valuemax={180}
-												aria-valuenow={rulerPosition}
-												aria-label="Ruler value in millimeters"
-												tabIndex={0}
-												onKeyDown={(e) => {
-													if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-														// move to previous value
-														const idx = RULER_VALUES.indexOf(rulerPosition as any)
-														if (idx > 0) setRulerPosition(RULER_VALUES[idx - 1])
-													} else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-														const idx = RULER_VALUES.indexOf(rulerPosition as any)
-														if (idx < RULER_VALUES.length - 1) setRulerPosition(RULER_VALUES[idx + 1])
-													} else if (e.key === 'Home') {
-														setRulerPosition(RULER_VALUES[0])
-													} else if (e.key === 'End') {
-														setRulerPosition(RULER_VALUES[RULER_VALUES.length - 1])
-													}
 												}}
 											>
 												{/* Marker pointer */}
 												<div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-b-3 border-transparent border-b-amber-500"></div>
 											</div>
 										</div>
-										
+
 										{/* Current measurement display */}
 										<div className="mt-12 text-center">
 											<div className="text-sm font-medium text-amber-700 dark:text-amber-400">
 												{rulerPosition} mm
 											</div>
 											<div className="text-xs text-muted-foreground">
-												Drag to select: 100, 120, 150, 180mm
+												Available sizes: 100, 120, 150, 180mm
 											</div>
 										</div>
-										
+
 										{/* Selected dimension indicator */}
 										{dimensions && (
 											<div className="mt-2 text-center">
@@ -401,46 +321,50 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 									</div>
 								</div>
 								
-								<div className="grid grid-cols-2 gap-2">
+								<div className="space-y-3">
 									{mode === "solid" && pattern === "Straight Plank" && (
-										straightPlankDimensionsSolid.map((d) => (
-											<button
-												key={d.w}
-												onClick={() => setDimensions(d.len)}
-												className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium h-auto ${
-													dimensions === d.len
-														? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-														: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-												}`}
-											>
-												<div className="font-medium">{d.w}</div>
-												<div className="text-[10px] text-muted-foreground">{d.len}</div>
-											</button>
-										))
+										<div className="grid grid-cols-2 gap-2">
+											{straightPlankDimensionsSolid.map((d) => (
+												<button
+													key={d.w}
+													onClick={() => setDimensions(d.len)}
+													className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium h-auto ${
+														dimensions === d.len
+															? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+															: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+													}`}
+												>
+													<div className="font-medium">{d.w}</div>
+													<div className="text-[10px] text-muted-foreground">{d.len}</div>
+												</button>
+											))}
+										</div>
 									)}
 
 									{mode === "engineering" && pattern === "Straight Plank" && (
-										engineeringStraight.map((r) => (
-											<div key={r.w} className="col-span-2 border rounded p-2 space-y-2">
-												<div className="font-medium text-xs">{r.w} mm</div>
-												<div className="flex flex-wrap gap-1">
-													{r.lens.map((L) => (
-														<button
-															key={L}
-															onClick={() => setDimensions(`${r.w} × ${L} mm`)}
-															className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium ${
-																dimensions === `${r.w} × ${L} mm`
-																	? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-																	: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-															}`}
-														>
-															{L}
-														</button>
-													))}
+										<div className="space-y-3">
+											{engineeringStraight.map((r) => (
+												<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
+													<div className="font-medium text-sm mb-2">{r.w} mm</div>
+													<div className="flex justify-center flex-wrap gap-2 mb-2">
+														{r.lens.map((L) => (
+															<button
+																key={L}
+																onClick={() => setDimensions(`${r.w} × ${L} mm`)}
+																className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
+																	dimensions === `${r.w} × ${L} mm`
+																		? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																		: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																}`}
+															>
+																{L} mm
+															</button>
+														))}
+													</div>
+													<div className="text-xs text-muted-foreground">(2-ply oak, pine support, T&G)</div>
 												</div>
-												<div className="text-[10px] text-muted-foreground">(2-ply oak, pine support, T&G)</div>
-											</div>
-										))
+											))}
+										</div>
 									)}
 								</div>
 							</div>
