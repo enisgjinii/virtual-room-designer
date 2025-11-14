@@ -1646,7 +1646,7 @@ export default function RoomVisualizer() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-muted-foreground">{t.vatPerM2}</div>
-                    <div className="font-medium">{breakdown.vatExtra > 0 ? `+${breakdown.vatExtra.toFixed(2)} €` : `—`}</div>
+                    <div className="font-medium">{`+${(breakdown.vatPerM2 || 0).toFixed(2)} €/m²`} {squareMeters && parseFloat(squareMeters) > 0 ? `(${breakdown.vatExtra > 0 ? `+${breakdown.vatExtra.toFixed(2)} €` : `—`})` : ''}</div>
                   </div>
                   <div className="flex items-center justify-between border-t border-border pt-1">
                     <div className="text-muted-foreground">{t.finalPrice}</div>
