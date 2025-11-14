@@ -751,30 +751,17 @@ export default function RoomVisualizer() {
 
     const finalPricePerM2 = Math.round((base + brushingExtra + bevelExtra) * 100) / 100
 
-    // VAT: 20 € per square meter
-    const vatPerM2 = 20
-    let vatExtra = 0
-    try {
-      const sqm = squareMeters ? parseFloat(squareMeters.toString()) : 0
-      if (!Number.isNaN(sqm) && sqm > 0) {
-        vatExtra = Math.round(vatPerM2 * sqm * 100) / 100
-      }
-    } catch (e) {
-      vatExtra = 0
-    }
-
-    // final price is price per m² including VAT
-    const finalPrice = Math.round((finalPricePerM2 + vatPerM2) * 100) / 100
-    const totalPrice = Math.round(finalPrice * (squareMeters ? parseFloat(squareMeters) : 0) * 100) / 100
+    // Calculate VAT-inclusive price (divide by 1.2 for 20% VAT)
+    const vatInclusivePricePerM2 = Math.round((finalPricePerM2 / 1.2) * 100) / 100
+    const totalPrice = Math.round(vatInclusivePricePerM2 * (squareMeters ? parseFloat(squareMeters) : 0) * 100) / 100
 
     return {
       base,
       brushingExtra,
       bevelExtra,
-      vatPerM2,
-      vatExtra,
-      finalPricePerM2,
-      finalPrice,
+      finalPricePerM2, // This is now the price before VAT
+      vatInclusivePricePerM2, // New: price with VAT included
+      finalPrice: vatInclusivePricePerM2, // Keep for backward compatibility
       totalPrice,
     }
   }
@@ -800,6 +787,8 @@ export default function RoomVisualizer() {
       const materialObj = MATERIALS.find(m => m.id === selectedMaterial)
       const colorObj = COLOR_OPTIONS.find(c => c.id === selectedColor)
       
+      const breakdown = getPriceBreakdown()
+
       const configuration = {
         // Flooring specifications
         type: flooringConfig?.mode || "Not specified",
@@ -814,7 +803,9 @@ export default function RoomVisualizer() {
         material: materialObj ? t[materialObj.nameKey as keyof typeof t] : "Not selected",
         // Appearance & finish
         color: colorObj ? t[colorObj.nameKey as keyof typeof t] : "Not selected",
-        estimatedPrice: `${calculatePrice()} €`,
+        // finalPrice is price per m² including VAT
+        estimatedPrice: `${breakdown.finalPrice} €`,
+        estimatedTotalPrice: `${breakdown.totalPrice} €`,
       }
 
       const response = await fetch("/api/send-quote-request", {
@@ -856,6 +847,8 @@ export default function RoomVisualizer() {
       const materialObj = MATERIALS.find(m => m.id === selectedMaterial)
       const colorObj = COLOR_OPTIONS.find(c => c.id === selectedColor)
       
+      const breakdown = getPriceBreakdown()
+
       const configuration = {
         // Flooring specifications
         type: flooringConfig?.mode || "Not specified",
@@ -870,7 +863,8 @@ export default function RoomVisualizer() {
         material: materialObj ? t[materialObj.nameKey as keyof typeof t] : "Not selected",
         // Appearance & finish
         color: colorObj ? t[colorObj.nameKey as keyof typeof t] : "Not selected",
-        estimatedPrice: `${calculatePrice()} €`,
+        estimatedPrice: `${breakdown.finalPrice} €`,
+        estimatedTotalPrice: `${breakdown.totalPrice} €`,
       }
 
       const response = await fetch("/api/send-order", {
@@ -1217,7 +1211,7 @@ export default function RoomVisualizer() {
           {/* Price Display */}
           <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg mb-4">
             <div className="text-center">
-              <div className="text-3xl font-bold mb-2">{calculatePrice().toLocaleString()} €</div>
+              <div className="text-3xl font-bold mb-2">{getPriceBreakdown().finalPrice.toLocaleString()} €</div>
               <div className="text-xs opacity-80">
                 {t.freeDelivery}<br />
                 {t.deliveryTime}
@@ -1431,7 +1425,7 @@ export default function RoomVisualizer() {
             <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg">
               <div className="flex items-baseline justify-between">
                 <div>
-                  <div className="text-3xl font-bold">{calculatePrice().toLocaleString()} €</div>
+                  <div className="text-3xl font-bold">{getPriceBreakdown().finalPrice.toLocaleString()} €</div>
                   <div className="text-xs opacity-80 mt-1">
                     {t.freeDelivery}<br />
                     {t.deliveryTime}
@@ -1574,7 +1568,7 @@ export default function RoomVisualizer() {
               <div className={`text-2xl font-bold text-amber-600 dark:text-amber-400 transition-all duration-300 ${
                 priceChanged ? 'text-amber-500 scale-110' : ''
               }`}>
-                {calculatePrice() === 0 ? '0.00 €' : `${calculatePrice().toLocaleString()} €`}
+                {(() => { const bd = getPriceBreakdown(); return bd.finalPrice === 0 ? '0.00 €' : `${bd.finalPrice.toLocaleString()} €` })()}
               </div>
               <div className="text-xs text-muted-foreground mt-1">{t.perSquareMeter}</div>
             </div>
@@ -1644,20 +1638,31 @@ export default function RoomVisualizer() {
                     <div className="text-muted-foreground">{t.bevelCharge || "Bevel Charge"}</div>
                     <div className="font-medium">{breakdown.bevelExtra > 0 ? `+${breakdown.bevelExtra.toFixed(2)} €` : `—`}</div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <div className="text-muted-foreground">{t.vatPerM2}</div>
-                    <div className="font-medium">{`+${(breakdown.vatPerM2 || 0).toFixed(2)} €/m²`} {squareMeters && parseFloat(squareMeters) > 0 ? `(${breakdown.vatExtra > 0 ? `+${breakdown.vatExtra.toFixed(2)} €` : `—`})` : ''}</div>
-                  </div>
+                  {/* Price before VAT */}
                   <div className="flex items-center justify-between border-t border-border pt-1">
-                    <div className="text-muted-foreground">{t.finalPrice}</div>
-                    <div className="text-lg font-semibold text-amber-600 dark:text-amber-400">{breakdown.finalPrice === 0 ? '0.00 €' : `${breakdown.finalPrice.toLocaleString()} €`}</div>
+                    <div className="text-muted-foreground">{t.priceBeforeVat}</div>
+                    <div className="font-medium">{breakdown.finalPricePerM2 === 0 ? '0.00 €' : `${breakdown.finalPricePerM2.toLocaleString()} €`}</div>
+                  </div>
+                  {/* VAT calculation */}
+                  <div className="flex items-center justify-between">
+                    <div className="text-muted-foreground">{t.vatCalculation}</div>
+                    <div className="font-medium text-sm">
+                      {breakdown.finalPricePerM2 === 0 ? '—' : `${breakdown.finalPricePerM2.toFixed(2)} ÷ 1.2 = ${breakdown.vatInclusivePricePerM2.toFixed(2)} €`}
+                    </div>
+                  </div>
+                  {/* Price with VAT */}
+                  <div className="flex items-center justify-between border-t border-border pt-1">
+                    <div className="text-muted-foreground">{t.priceWithVat}</div>
+                    <div className="text-lg font-semibold text-amber-600 dark:text-amber-400">{breakdown.vatInclusivePricePerM2 === 0 ? '0.00 €' : `${breakdown.vatInclusivePricePerM2.toLocaleString()} €`}</div>
                   </div>
                   {/* If square meters provided, show total cost */}
                   {squareMeters && parseFloat(squareMeters) > 0 && (
-                    <div className="flex items-center justify-between border-t border-border pt-1">
-                      <div className="text-muted-foreground">{t.totalPrice}</div>
-                      <div className="text-lg font-semibold">{(Math.round((breakdown.finalPrice * parseFloat(squareMeters)) * 100) / 100).toLocaleString()} €</div>
-                    </div>
+                    <>
+                      <div className="flex items-center justify-between border-t border-border pt-1">
+                        <div className="text-muted-foreground">{t.totalPrice}</div>
+                        <div className="text-lg font-semibold">{(Math.round((breakdown.totalPrice) * 100) / 100).toLocaleString()} €</div>
+                      </div>
+                    </>
                   )}
                 </div>
               )
