@@ -350,7 +350,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										{dimensions && (
 											<div className="mt-2 text-center">
 												<div className="text-xs font-medium text-foreground">
-													Selected: {dimensions}
+													Selected: {dimensions} - {straightPlankDimensionsSolid.find(d => d.w === dimensions)?.len || dimensions}
 												</div>
 											</div>
 										)}
@@ -369,9 +369,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 														{straightPlankDimensionsSolid.map((d) => (
 															<button
 																key={d.w}
-																onClick={() => setDimensions(d.len)}
+																onClick={() => setDimensions(d.w)}
 																className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium h-auto ${
-																	dimensions === d.len
+																	dimensions === d.w
 																		? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
 																		: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
 																}`}
@@ -716,7 +716,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										<div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
 											{mode === "solid" && pattern === "Straight Plank" && (
 												straightPlankDimensionsSolid.map((d) => (
-													<Button key={d.w} onClick={() => setDimensions(d.len)} variant={dimensions === d.len ? "default" : "outline"} size="sm">
+													<Button key={d.w} onClick={() => setDimensions(d.w)} variant={dimensions === d.w ? "default" : "outline"} size="sm">
 														<div className="font-medium">{d.w}</div>
 														<div className="text-xs text-muted-foreground">{d.len}</div>
 													</Button>
