@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Canvas, useThree, useFrame } from "@react-three/fiber"
 import { OrbitControls, useGLTF, Environment, Center, Bounds } from "@react-three/drei"
+import priceList from "@/price-list.json"
 import {
   Camera,
   RotateCw,
@@ -373,6 +374,8 @@ export default function RoomVisualizer() {
   const [isModelLoading, setIsModelLoading] = useState(true)
   const [showContactModal, setShowContactModal] = useState(false)
   const [modalType, setModalType] = useState<"order" | "quote">("quote")
+  // Price change animation state
+  const [priceChanged, setPriceChanged] = useState(false)
 
   useEffect(() => {
     try {
@@ -619,21 +622,104 @@ export default function RoomVisualizer() {
 
   // Calculate price based on selections
   const calculatePrice = () => {
-    let basePrice = 1500 // Base price in euros
-    
-    // Material pricing
-    const materialPrices: Record<string, number> = {
-      "melamine-premium": 0,
-      "mdf-melamine": -200,
-      "mdf-paint": 100,
-      "wood-veneer": 300,
-      "solid-wood": 500,
-      "laminate": -100,
+    // If no flooring configuration, return base price
+    if (!flooringConfig) {
+      return 1500
     }
-    
-    basePrice += materialPrices[selectedMaterial] || 0
-    
-    return basePrice
+
+    const { mode, dimensions, knotCategory, finish, finishVariant } = flooringConfig
+
+    // Determine product type based on mode
+    const productType = mode === "solid" ? "oak_floorboard" : "oak_floorboard_prestige"
+
+    // Map dimensions to price list format
+    let dimensionKey = ""
+    if (dimensions) {
+      const width = parseInt(dimensions)
+      if (productType === "oak_floorboard") {
+        if (width === 100) dimensionKey = "100 x 400-2000"
+        else if (width === 120) dimensionKey = "120 x 400-2000"
+        else if (width === 150) dimensionKey = "150 x 600-2000"
+      } else { // oak_floorboard_prestige
+        if (width === 120) dimensionKey = "120 x 800-2600"
+        else if (width === 150) dimensionKey = "150 x 800-2600"
+        else if (width === 180) dimensionKey = "180 x 800-2600"
+      }
+    }
+
+    // Map knot category from configurator IDs to price-list grade names
+    // In the configurator we use ids: 'without', 'some', 'with'
+    let gradeKey = ""
+    if (knotCategory === "without") gradeKey = "Without knots"
+    else if (knotCategory === "some") gradeKey = "Some knots"
+    else if (knotCategory === "with") gradeKey = "With knots"
+
+    // Map finish to price list format
+    // Configurator uses ids: raw | var{nished|nished?} | oiled (investigate)
+    let finishKey = ""
+    const fv = (finishVariant || "").toString().toLowerCase()
+    if (finish === "raw") {
+      finishKey = "brut_16mm"
+    } else if (finish === "varnished" || finish === "varnish") {
+      // Determine varnish variant: prefer 'topaz', then 'transparent', else colored
+      if (fv.includes("topaz")) finishKey = "varnish_topaz"
+      else if (fv.includes("natural") || fv.includes("transparent") || fv.includes("mat")) finishKey = "varnish_transparent"
+      else finishKey = "varnish_colored"
+    } else if (finish === "oiled" || finish === "oil") {
+      if (fv.includes("natural") || fv.includes("transparent") || fv.includes("mat")) finishKey = "oil_transparent"
+      else finishKey = "oil_colored"
+    }
+
+    // Get price from price list
+    try {
+      const product = priceList.price_list.products[productType]
+      const dimensionEntry = product.find((d: any) => d.dimensions === dimensionKey)
+      if (dimensionEntry) {
+        const gradeEntry = dimensionEntry.grades.find((g: any) => g.grade === gradeKey)
+        if (gradeEntry) {
+          // Fall back to brut if finish mapping fails (brut_16mm is always present in JSON)
+          const mappedPrice = (gradeEntry as any)[finishKey as keyof typeof gradeEntry] ?? (gradeEntry as any)["brut_16mm"]
+          if (typeof mappedPrice === "number") {
+            return mappedPrice
+          }
+        }
+      }
+      console.warn("Price lookup did not find a match:", {
+        productType,
+        dimensionKey,
+        gradeKey,
+        finishKey,
+      })
+    } catch (error) {
+      console.warn("Price calculation error:", error)
+    }
+
+    // Fallback to high base price if no match found
+    return 1500
+  }
+
+  // Returns detailed price breakdown: base price, extra brushing charge (if any), and final price per m²
+  const getPriceBreakdown = () => {
+    const base = calculatePrice()
+    // default brushing extra
+    let brushingExtra = 0
+    try {
+      const fv = (flooringConfig?.finishVariant || "").toString().toLowerCase()
+      // 'Topaz' and 'Karamel' included brushing; other variants require +2.70 €/m² if brushing selected
+      const brushingIncluded = fv.includes("topaz") || fv.includes("karamel") || fv.includes("carmel")
+      if (flooringConfig?.brushing === "brushed" && !brushingIncluded) {
+        brushingExtra = 2.7
+      }
+    } catch (e) {
+      // ignore
+    }
+
+    const finalPrice = Math.round((base + brushingExtra) * 100) / 100
+    return {
+      base,
+      brushingExtra,
+      finalPrice,
+    }
   }
 
   // Handle quote request - opens modal
@@ -641,6 +727,16 @@ export default function RoomVisualizer() {
     setModalType("quote")
     setShowContactModal(true)
   }
+
+  // Track price changes for animation
+  const currentPrice = calculatePrice()
+  useEffect(() => {
+    if (currentPrice !== 1500) { // Only animate if it's not the default price
+      setPriceChanged(true)
+      const timer = setTimeout(() => setPriceChanged(false), 1000)
+      return () => clearTimeout(timer)
+    }
+  }, [currentPrice])
 
   // Submit quote request with contact info
   const submitQuoteRequest = async (contactData: { name: string; email: string; phone: string }) => {
@@ -1323,6 +1419,101 @@ export default function RoomVisualizer() {
         type={modalType}
         isSubmitting={isSubmitting}
       />
+
+      {/* Floating Price Table */}
+      <div className="fixed top-4 right-4 lg:left-4 lg:right-auto z-[10000] bg-card/95 backdrop-blur-sm border border-border rounded-lg shadow-xl p-4 min-w-[280px] max-w-[320px]">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground">{t.priceBreakdown}</h3>
+            <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+              {t.liveUpdate}
+            </div>
+          </div>
+
+          {/* Current Price */}
+          <div className={`bg-gradient-to-r from-amber-500/10 to-amber-600/10 border border-amber-500/20 rounded-lg p-3 transition-all duration-300 ${
+            priceChanged ? 'ring-2 ring-amber-400 shadow-lg scale-105' : ''
+          }`}>
+            <div className="text-center">
+              <div className={`text-2xl font-bold text-amber-600 dark:text-amber-400 transition-all duration-300 ${
+                priceChanged ? 'text-amber-500 scale-110' : ''
+              }`}>
+                {calculatePrice().toLocaleString()} €
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">{t.perSquareMeter}</div>
+            </div>
+          </div>
+
+          {/* Configuration Details */}
+          {flooringConfig && (
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-foreground border-b border-border pb-1">
+                {t.currentConfiguration}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="space-y-1">
+                  <div className="text-muted-foreground">{t.mode}:</div>
+                  <div className="font-medium capitalize">
+                    {flooringConfig.mode === "solid" ? t.solid : t.engineering}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-muted-foreground">{t.dimensions}:</div>
+                  <div className="font-medium">
+                    {flooringConfig.dimensions ? `${flooringConfig.dimensions} mm` : t.notSelected}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-muted-foreground">{t.knots}:</div>
+                  <div className="font-medium">
+                    {flooringConfig.knotCategory || t.notSelected}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-muted-foreground">{t.finish}:</div>
+                  <div className="font-medium capitalize">
+                    {flooringConfig.finish && flooringConfig.finishVariant
+                      ? `${flooringConfig.finish} (${flooringConfig.finishVariant})`
+                      : flooringConfig.finish || t.notSelected}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Price Change Indicator */}
+          <div className="text-xs text-center text-muted-foreground bg-muted/50 rounded px-2 py-1">
+            {t.priceUpdatesRealTime}
+          </div>
+
+          {/* Price Breakdown Details */}
+          <div className="mt-2 text-sm">
+            {(() => {
+              const breakdown = getPriceBreakdown()
+              return (
+                <div className="space-y-1 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div className="text-muted-foreground">{t.basePrice}</div>
+                    <div className="font-medium">{breakdown.base?.toLocaleString()} €</div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="text-muted-foreground">{t.brushingCharge}</div>
+                    <div className="font-medium">{breakdown.brushingExtra > 0 ? `+${breakdown.brushingExtra.toFixed(2)} €` : `—`}</div>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border pt-1">
+                    <div className="text-muted-foreground">{t.finalPrice}</div>
+                    <div className="text-lg font-semibold text-amber-600 dark:text-amber-400">{breakdown.finalPrice.toLocaleString()} €</div>
+                  </div>
+                </div>
+              )
+            })()}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

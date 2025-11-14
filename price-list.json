@@ -1,0 +1,183 @@
+{
+  "price_list": {
+    "valid_since": "11.2023",
+    "products": {
+      "oak_floorboard": [
+        {
+          "dimensions": "100 x 400-2000",
+          "grades": [
+            {
+              "grade": "Without knots",
+              "brut_16mm": 44.0,
+              "varnish_transparent": 54.9,
+              "varnish_colored": 58.4,
+              "varnish_topaz": 61.6,
+              "oil_transparent": 52.7,
+              "oil_colored": 55.3
+            },
+            {
+              "grade": "Some knots",
+              "brut_16mm": 40.0,
+              "varnish_transparent": 51.6,
+              "varnish_colored": 55.1,
+              "varnish_topaz": 58.2,
+              "oil_transparent": 49.3,
+              "oil_colored": 52.0
+            },
+            {
+              "grade": "With knots",
+              "brut_16mm": 28.9,
+              "varnish_transparent": 40.9,
+              "varnish_colored": 44.4,
+              "varnish_topaz": 47.6,
+              "oil_transparent": 38.7,
+              "oil_colored": 41.3
+            }
+          ]
+        },
+        {
+          "dimensions": "120 x 400-2000",
+          "grades": [
+            {
+              "grade": "Without knots",
+              "brut_16mm": 46.7,
+              "varnish_transparent": 57.6,
+              "varnish_colored": 61.1,
+              "varnish_topaz": 64.2,
+              "oil_transparent": 55.3,
+              "oil_colored": 58.0
+            },
+            {
+              "grade": "Some knots",
+              "brut_16mm": 41.8,
+              "varnish_transparent": 53.3,
+              "varnish_colored": 56.9,
+              "varnish_topaz": 60.0,
+              "oil_transparent": 51.1,
+              "oil_colored": 53.8
+            },
+            {
+              "grade": "With knots",
+              "brut_16mm": 30.0,
+              "varnish_transparent": 42.0,
+              "varnish_colored": 45.6,
+              "varnish_topaz": 48.7,
+              "oil_transparent": 39.8,
+              "oil_colored": 42.4
+            }
+          ]
+        },
+        {
+          "dimensions": "150 x 600-2000",
+          "grades": [
+            {
+              "grade": "Without knots",
+              "brut_16mm": 47.8,
+              "varnish_transparent": 58.7,
+              "varnish_colored": 62.2,
+              "varnish_topaz": 65.3,
+              "oil_transparent": 56.4,
+              "oil_colored": 59.1
+            },
+            {
+              "grade": "Some knots",
+              "brut_16mm": 42.9,
+              "varnish_transparent": 54.4,
+              "varnish_colored": 58.0,
+              "varnish_topaz": 61.1,
+              "oil_transparent": 52.2,
+              "oil_colored": 54.9
+            },
+            {
+              "grade": "With knots",
+              "brut_16mm": 31.1,
+              "varnish_transparent": 43.1,
+              "varnish_colored": 46.7,
+              "varnish_topaz": 49.8,
+              "oil_transparent": 40.9,
+              "oil_colored": 43.6
+            }
+          ]
+        }
+      ],
+      "oak_floorboard_prestige": [
+        {
+          "dimensions": "120 x 800-2600",
+          "grades": [
+            {
+              "grade": "Without knots",
+              "brut_16mm": 51.1,
+              "varnish_transparent": 62.0,
+              "varnish_colored": 65.6,
+              "varnish_topaz": 68.7,
+              "oil_transparent": 59.8,
+              "oil_colored": 62.4
+            },
+            {
+              "grade": "With knots",
+              "brut_16mm": 33.3,
+              "varnish_transparent": 45.3,
+              "varnish_colored": 48.9,
+              "varnish_topaz": 52.0,
+              "oil_transparent": 43.1,
+              "oil_colored": 45.8
+            }
+          ]
+        },
+        {
+          "dimensions": "150 x 800-2600",
+          "grades": [
+            {
+              "grade": "Without knots",
+              "brut_16mm": 52.2,
+              "varnish_transparent": 63.1,
+              "varnish_colored": 66.7,
+              "varnish_topaz": 69.8,
+              "oil_transparent": 60.9,
+              "oil_colored": 63.6
+            },
+            {
+              "grade": "With knots",
+              "brut_16mm": 34.4,
+              "varnish_transparent": 46.4,
+              "varnish_colored": 50.0,
+              "varnish_topaz": 53.1,
+              "oil_transparent": 44.2,
+              "oil_colored": 46.9
+            }
+          ]
+        },
+        {
+          "dimensions": "180 x 800-2600",
+          "grades": [
+            {
+              "grade": "Without knots",
+              "brut_16mm": 60.0,
+              "varnish_transparent": 70.9,
+              "varnish_colored": 74.4,
+              "varnish_topaz": 77.6,
+              "oil_transparent": 68.7,
+              "oil_colored": 71.3
+            },
+            {
+              "grade": "With knots",
+              "brut_16mm": 41.1,
+              "varnish_transparent": 53.1,
+              "varnish_colored": 56.7,
+              "varnish_topaz": 59.8,
+              "oil_transparent": 50.9,
+              "oil_colored": 53.6
+            }
+          ]
+        }
+      ]
+    },
+    "notes": {
+      "brushing_charge": "TOPAZ and CARMEL prices include brushing. Other items: +2.70 EUR/m²",
+      "volume_discount": {
+        "100_250_m2": "0.70 EUR/m² discount",
+        "over_250_m2": "1.40 EUR/m² discount"
+      }
+    }
+  }
+}
