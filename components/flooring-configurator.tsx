@@ -46,6 +46,20 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		{ w: "180 mm", len: "800–2600 mm" },
 	]
 
+	const solidHerringbone = [
+		{ w: 70, lens: [300, 350, 420, 500, 600, 800, 1000, 1200] },
+		{ w: 100, lens: [400, 500, 600, 800, 1000] },
+		{ w: 120, lens: [400, 500, 600, 800, 1000] },
+		{ w: 150, lens: [500, 600, 800, 1000] },
+	]
+
+	const solidChevron = [
+		{ w: 70, lens: [430, 530, 730] },
+		{ w: 100, lens: [500, 600, 700, 900] },
+		{ w: 120, lens: [480, 580, 680, 880] },
+		{ w: 150, lens: [650, 850] },
+	]
+
 	const engineeringStraight = [
 		{ w: 120, lens: [1200] },
 		{ w: 150, lens: [1330, 1800] },
@@ -344,22 +358,87 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 								</div>
 								
 								<div className="space-y-3">
-									{mode === "solid" && pattern === "Straight Plank" && (
-										<div className="grid grid-cols-2 gap-2">
-											{straightPlankDimensionsSolid.map((d) => (
-												<button
-													key={d.w}
-													onClick={() => setDimensions(d.len)}
-													className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium h-auto ${
-														dimensions === d.len
-															? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-															: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-													}`}
-												>
-													<div className="font-medium">{d.w}</div>
-													<div className="text-[10px] text-muted-foreground">{d.len}</div>
-												</button>
-											))}
+									{mode === "solid" && pattern && (
+										<div className="space-y-3">
+											{pattern === "Straight Plank" && (
+												<>
+													<div className="text-center text-sm font-medium text-muted-foreground mb-3">
+														Straight Plank
+													</div>
+													<div className="grid grid-cols-2 gap-2">
+														{straightPlankDimensionsSolid.map((d) => (
+															<button
+																key={d.w}
+																onClick={() => setDimensions(d.len)}
+																className={`px-3 py-2.5 rounded-full border-2 transition-all duration-200 text-xs font-medium h-auto ${
+																	dimensions === d.len
+																		? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																		: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																}`}
+															>
+																<div className="font-medium">{d.w}</div>
+																<div className="text-[10px] text-muted-foreground">{d.len}</div>
+															</button>
+														))}
+													</div>
+												</>
+											)}
+
+											{pattern === "Herringbone" && (
+												<>
+													<div className="text-center text-sm font-medium text-muted-foreground mb-3">
+														Herringbone
+													</div>
+													{solidHerringbone.map((r) => (
+														<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
+															<div className="font-medium text-sm mb-2">{r.w} mm</div>
+															<div className="flex justify-center flex-wrap gap-2 mb-2">
+																{r.lens.map((L) => (
+																	<button
+																		key={L}
+																		onClick={() => setDimensions(`${r.w} × ${L} mm`)}
+																		className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
+																			dimensions === `${r.w} × ${L} mm`
+																				? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																				: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																		}`}
+																	>
+																		{L} mm
+																	</button>
+																))}
+															</div>
+														</div>
+													))}
+												</>
+											)}
+
+											{pattern === "Chevron" && (
+												<>
+													<div className="text-center text-sm font-medium text-muted-foreground mb-3">
+														Chevron
+													</div>
+													{solidChevron.map((r) => (
+														<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
+															<div className="font-medium text-sm mb-2">{r.w} mm</div>
+															<div className="flex justify-center flex-wrap gap-2 mb-2">
+																{r.lens.map((L) => (
+																	<button
+																		key={L}
+																		onClick={() => setDimensions(`${r.w} × ${L} mm`)}
+																		className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
+																			dimensions === `${r.w} × ${L} mm`
+																				? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																				: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																		}`}
+																	>
+																		{L} mm
+																	</button>
+																))}
+															</div>
+														</div>
+													))}
+												</>
+											)}
 										</div>
 									)}
 
@@ -478,7 +557,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 												</div>
 											)}
 											<div className="text-[11px] truncate text-center">{k.label}</div>
-											<div className="text-[9px] text-muted-foreground text-center leading-tight">{k.description}</div>
+											{mode === "engineering" && k.description && (
+												<div className="text-[9px] text-muted-foreground text-center leading-tight">{k.description}</div>
+											)}
 										</button>
 									))}
 								</div>
