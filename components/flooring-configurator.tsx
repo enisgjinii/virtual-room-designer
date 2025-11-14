@@ -278,7 +278,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 								{/* Ruler Visualization */}
 								<div className="bg-muted/30 rounded-lg p-3 border">
 									<div className="text-center mb-2">
-										<span className="text-xs font-medium text-muted-foreground">Width of the parquet</span>
+										<span className="text-xs font-medium text-muted-foreground">Largeur du parquet</span>
 									</div>
 									<div className="relative">
 										{/* Ruler container */}
