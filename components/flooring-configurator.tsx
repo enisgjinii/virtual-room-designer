@@ -106,6 +106,15 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		{ id: "without", label: "Without brushed" },
 	]
 
+	// Ruler constants for display
+	const RULER_VALUES = [100, 120, 150, 180] as const
+	const RULER_POS_PERCENTS: Record<number, number> = {
+		100: 0,
+		120: 25,
+		150: 62.5,
+		180: 100,
+	}
+
 	function resetSteps() {
 		setPattern(null)
 		setDimensions(null)
@@ -264,17 +273,77 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{/* Dimensions */}
 						{pattern && (
 							<div className="space-y-2">
-								<p className="text-xs text-muted-foreground">Dimensions</p>
+								<p className="text-xs text-muted-foreground">Selected Dimensions</p>
 								
-								{/* Simple dimensions display */}
+								{/* Static Ruler Visualization */}
 								<div className="bg-muted/30 rounded-lg p-2 border">
-									<div className="text-center">
-										<div className="text-xs font-medium text-muted-foreground mb-1">Largeur du parquet</div>
-										<div className="text-sm font-medium text-amber-700 dark:text-amber-400">
-											{rulerPosition} mm
+									<div className="text-center mb-1">
+										<span className="text-xs font-medium text-muted-foreground">Largeur du parquet</span>
+									</div>
+									<div className="relative">
+										{/* Ruler container */}
+										<div
+											className="relative"
+											style={{ height: '40px' }}
+										>
+											{/* Main ruler line */}
+											<div className="h-0.5 bg-amber-600 rounded-full mb-1 absolute top-6 left-0 right-0"></div>
+
+											{/* Measurement marks (positioned using same percent mapping as the marker) */}
+											<div className="absolute top-0 left-0 right-0">
+												{RULER_VALUES.map((v) => (
+													<span
+														key={v}
+														className="text-[7px] text-muted-foreground"
+														style={{
+															position: 'absolute',
+															left: `${RULER_POS_PERCENTS[v]}%`,
+															transform: 'translateX(-50%)',
+														}}
+													>
+														{v}
+													</span>
+												))}
+											</div>
+
+											{/* Tick marks (vertical lines) */}
+											<div className="absolute top-6 left-0 right-0">
+												{RULER_VALUES.map((v) => (
+													<div
+														key={v}
+														className="flex flex-col items-center"
+														style={{
+															position: 'absolute',
+															left: `${RULER_POS_PERCENTS[v]}%`,
+															transform: 'translateX(-50%)',
+														}}
+													>
+														<div className="w-px h-2 bg-amber-600"></div>
+													</div>
+												))}
+											</div>
+
+											{/* Static marker */}
+											<div
+												className="absolute top-1 w-0.5 h-6 bg-amber-500 rounded-full shadow-sm"
+												style={{
+													left: `${RULER_POS_PERCENTS[rulerPosition] ?? 0}%`,
+													transform: 'translateX(-50%)'
+												}}
+											>
+												{/* Marker pointer */}
+												<div className="absolute -top-0.5 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-1 border-r-1 border-b-2 border-transparent border-b-amber-500"></div>
+											</div>
 										</div>
-										<div className="text-[10px] text-muted-foreground">
-											Tailles disponibles: 100, 120, 150, 180mm
+
+										{/* Current measurement display */}
+										<div className="mt-6 text-center">
+											<div className="text-sm font-medium text-amber-700 dark:text-amber-400">
+												{rulerPosition} mm
+											</div>
+											<div className="text-xs text-muted-foreground">
+												Available sizes: 100, 120, 150, 180mm
+											</div>
 										</div>
 									</div>
 								</div>
