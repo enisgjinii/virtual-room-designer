@@ -354,6 +354,8 @@ export default function RoomVisualizer() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   // Flooring configuration state
   const [flooringConfig, setFlooringConfig] = useState<any>(null)
+  // Square meters input
+  const [squareMeters, setSquareMeters] = useState<string>("")
   // removed debug toggles: FlipY and DoubleSide (keep behavior deterministic)
   const [exposure, setExposure] = useState<number>(0.25)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
@@ -622,9 +624,9 @@ export default function RoomVisualizer() {
 
   // Calculate price based on selections
   const calculatePrice = () => {
-    // If no flooring configuration, return base price
+    // If no flooring configuration, return 0 (will display as .00)
     if (!flooringConfig) {
-      return 1500
+      return 0
     }
 
     const { mode, dimensions, knotCategory, finish, finishVariant } = flooringConfig
@@ -635,11 +637,23 @@ export default function RoomVisualizer() {
     // Map dimensions to price list format
     let dimensionKey = ""
     if (dimensions) {
-      const width = parseInt(dimensions)
+      // Handle different dimension formats: "100 mm", "70 × 300 mm", etc.
+      const dimStr = dimensions.toString().trim()
+      let width = 0
+
+      if (dimStr.includes("×")) {
+        // Format: "70 × 300 mm" - extract first number
+        width = parseInt(dimStr.split("×")[0].trim())
+      } else {
+        // Format: "100 mm" - extract first number
+        width = parseInt(dimStr.split(" ")[0])
+      }
+
       if (productType === "oak_floorboard") {
         if (width === 100) dimensionKey = "100 x 400-2000"
         else if (width === 120) dimensionKey = "120 x 400-2000"
         else if (width === 150) dimensionKey = "150 x 600-2000"
+        // Note: 180mm is only available for engineering, not solid
       } else { // oak_floorboard_prestige
         if (width === 120) dimensionKey = "120 x 800-2600"
         else if (width === 150) dimensionKey = "150 x 800-2600"
@@ -655,19 +669,29 @@ export default function RoomVisualizer() {
     else if (knotCategory === "with") gradeKey = "With knots"
 
     // Map finish to price list format
-    // Configurator uses ids: raw | var{nished|nished?} | oiled (investigate)
+    // Configurator uses ids: 'raw', 'unfinished', 'varnished', 'oiled'
     let finishKey = ""
     const fv = (finishVariant || "").toString().toLowerCase()
-    if (finish === "raw") {
+    if (finish === "raw" || finish === "unfinished") {
       finishKey = "brut_16mm"
-    } else if (finish === "varnished" || finish === "varnish") {
-      // Determine varnish variant: prefer 'topaz', then 'transparent', else colored
-      if (fv.includes("topaz")) finishKey = "varnish_topaz"
-      else if (fv.includes("natural") || fv.includes("transparent") || fv.includes("mat")) finishKey = "varnish_transparent"
-      else finishKey = "varnish_colored"
-    } else if (finish === "oiled" || finish === "oil") {
-      if (fv.includes("natural") || fv.includes("transparent") || fv.includes("mat")) finishKey = "oil_transparent"
-      else finishKey = "oil_colored"
+    } else if (finish === "varnished") {
+      // Map variant names to varnish types
+      if (fv.includes("natural") || fv.includes("mat") || fv.includes("white") || fv.includes("crema")) {
+        finishKey = "varnish_transparent"
+      } else if (fv.includes("topaz") || fv.includes("karamel") || fv.includes("carmel")) {
+        finishKey = "varnish_topaz"
+      } else {
+        // Atacama, Alabaster, Nugat, Honey, etc. are colored
+        finishKey = "varnish_colored"
+      }
+    } else if (finish === "oiled") {
+      // Map variant names to oil types
+      if (fv.includes("natural") || fv.includes("mat") || fv.includes("white") || fv.includes("crema")) {
+        finishKey = "oil_transparent"
+      } else {
+        // All other variants are colored
+        finishKey = "oil_colored"
+      }
     }
 
     // Get price from price list
@@ -689,35 +713,44 @@ export default function RoomVisualizer() {
         dimensionKey,
         gradeKey,
         finishKey,
+        originalConfig: { mode, dimensions, knotCategory, finish, finishVariant }
       })
     } catch (error) {
       console.warn("Price calculation error:", error)
     }
 
-    // Fallback to high base price if no match found
-    return 1500
+    // Fallback to 0 if no match found (will display as .00)
+    return 0
   }
 
-  // Returns detailed price breakdown: base price, extra brushing charge (if any), and final price per m²
+  // Returns detailed price breakdown: base price, extra brushing charge (if any), bevel charge (if any), and final price per m²
   const getPriceBreakdown = () => {
     const base = calculatePrice()
-    // default brushing extra
+    // default charges
     let brushingExtra = 0
+    let bevelExtra = 0
+
     try {
       const fv = (flooringConfig?.finishVariant || "").toString().toLowerCase()
-      // 'Topaz' and 'Karamel' included brushing; other variants require +2.70 €/m² if brushing selected
+      // 'Topaz' and 'Karamel' included brushing; other variants require +2 €/m² if brushing selected
       const brushingIncluded = fv.includes("topaz") || fv.includes("karamel") || fv.includes("carmel")
       if (flooringConfig?.brushing === "brushed" && !brushingIncluded) {
-        brushingExtra = 2.7
+        brushingExtra = 2
+      }
+
+      // Add 2€ for bevel if selected
+      if (flooringConfig?.bevel === "4v") {
+        bevelExtra = 2
       }
     } catch (e) {
       // ignore
     }
 
-    const finalPrice = Math.round((base + brushingExtra) * 100) / 100
+    const finalPrice = Math.round((base + brushingExtra + bevelExtra) * 100) / 100
     return {
       base,
       brushingExtra,
+      bevelExtra,
       finalPrice,
     }
   }
@@ -731,11 +764,9 @@ export default function RoomVisualizer() {
   // Track price changes for animation
   const currentPrice = calculatePrice()
   useEffect(() => {
-    if (currentPrice !== 1500) { // Only animate if it's not the default price
-      setPriceChanged(true)
-      const timer = setTimeout(() => setPriceChanged(false), 1000)
-      return () => clearTimeout(timer)
-    }
+    setPriceChanged(true)
+    const timer = setTimeout(() => setPriceChanged(false), 1000)
+    return () => clearTimeout(timer)
   }, [currentPrice])
 
   // Submit quote request with contact info
@@ -1423,6 +1454,22 @@ export default function RoomVisualizer() {
       {/* Floating Price Table */}
       <div className="fixed top-4 right-4 lg:left-4 lg:right-auto z-[10000] bg-card/95 backdrop-blur-sm border border-border rounded-lg shadow-xl p-4 min-w-[280px] max-w-[320px]">
         <div className="space-y-3">
+          {/* Square Meters Input */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground">
+              {t.squareMeters || "Square Meters"}
+            </label>
+            <input
+              type="number"
+              value={squareMeters}
+              onChange={(e) => setSquareMeters(e.target.value)}
+              placeholder="Enter m²"
+              className="w-full px-3 py-2 text-sm bg-background border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              min="0"
+              step="0.1"
+            />
+          </div>
+
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-foreground">{t.priceBreakdown}</h3>
             <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
@@ -1438,7 +1485,7 @@ export default function RoomVisualizer() {
               <div className={`text-2xl font-bold text-amber-600 dark:text-amber-400 transition-all duration-300 ${
                 priceChanged ? 'text-amber-500 scale-110' : ''
               }`}>
-                {calculatePrice().toLocaleString()} €
+                {calculatePrice() === 0 ? '0.00 €' : `${calculatePrice().toLocaleString()} €`}
               </div>
               <div className="text-xs text-muted-foreground mt-1">{t.perSquareMeter}</div>
             </div>
@@ -1498,15 +1545,19 @@ export default function RoomVisualizer() {
                 <div className="space-y-1 text-xs">
                   <div className="flex items-center justify-between">
                     <div className="text-muted-foreground">{t.basePrice}</div>
-                    <div className="font-medium">{breakdown.base?.toLocaleString()} €</div>
+                    <div className="font-medium">{breakdown.base === 0 ? '0.00 €' : `${breakdown.base?.toLocaleString()} €`}</div>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="text-muted-foreground">{t.brushingCharge}</div>
                     <div className="font-medium">{breakdown.brushingExtra > 0 ? `+${breakdown.brushingExtra.toFixed(2)} €` : `—`}</div>
                   </div>
+                  <div className="flex items-center justify-between">
+                    <div className="text-muted-foreground">{t.bevelCharge || "Bevel Charge"}</div>
+                    <div className="font-medium">{breakdown.bevelExtra > 0 ? `+${breakdown.bevelExtra.toFixed(2)} €` : `—`}</div>
+                  </div>
                   <div className="flex items-center justify-between border-t border-border pt-1">
                     <div className="text-muted-foreground">{t.finalPrice}</div>
-                    <div className="text-lg font-semibold text-amber-600 dark:text-amber-400">{breakdown.finalPrice.toLocaleString()} €</div>
+                    <div className="text-lg font-semibold text-amber-600 dark:text-amber-400">{breakdown.finalPrice === 0 ? '0.00 €' : `${breakdown.finalPrice.toLocaleString()} €`}</div>
                   </div>
                 </div>
               )

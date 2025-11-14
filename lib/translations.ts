@@ -212,7 +212,9 @@ export const translations = {
     priceUpdatesRealTime: "Price updates in real-time as you configure",
     basePrice: "Base price",
     brushingCharge: "Brushing",
+    bevelCharge: "Bevel",
     finalPrice: "Price per m²",
+    squareMeters: "Square Meters",
   },
   fr: {
     uploadRoom: "Charger votre pièce",
@@ -425,6 +427,8 @@ export const translations = {
     priceUpdatesRealTime: "Prix mis à jour en temps réel lors de la configuration",
     basePrice: "Prix de base",
     brushingCharge: "Brossage",
+    bevelCharge: "Chanfrein",
     finalPrice: "Prix par m²",
+    squareMeters: "Mètres carrés",
   },
 }

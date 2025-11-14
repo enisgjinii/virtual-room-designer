@@ -80,12 +80,14 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 	const finishesSolid = [
 		{ id: "raw", label: "Raw (16 mm)", imageUrl: "/images/materials/brut.png" },
+		{ id: "unfinished", label: "Unfinished (16 mm)", imageUrl: "/images/materials/brut.png" },
 		{ id: "varnished", label: "Varnished (15 mm)", variants: ["Natural Varnish Mat", "Atacama", "Alabaster", "Karamel"], imageUrl: "/images/materials/vernis.png" },
 		{ id: "oiled", label: "Oiled (15 mm)", variants: ["Natural Oil Mat", "Atacama", "Alabaster", "Karamel"], imageUrl: "/images/materials/huile.png" },
 	]
 
 	const finishesEngineering = [
 		{ id: "raw", label: "Raw (Brut)", imageUrl: "/images/materials/brut.png" },
+		{ id: "unfinished", label: "Unfinished (Brut)", imageUrl: "/images/materials/brut.png" },
 		{ id: "varnished", label: "Varnished (UV Verni)", variants: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"], imageUrl: "/images/materials/vernis.png" },
 		{ id: "oiled", label: "Oiled (UV Huilé)", variants: ["White", "Crema", "Nugat Dark", "Nugat", "Honey", "Honey Dark", "Avanti", "Vulcano"], imageUrl: "/images/materials/huile.png" },
 	]
