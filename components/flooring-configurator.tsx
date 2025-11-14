@@ -52,6 +52,18 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		{ w: 190, lens: [1800, 2000] },
 	]
 
+	const engineeringHerringbone = [
+		{ w: 70, lens: [490] },
+		{ w: 100, lens: [600] },
+		{ w: 120, lens: [600] },
+	]
+
+	const engineeringChevron = [
+		{ w: 70, lens: [410] },
+		{ w: 100, lens: [480] },
+		{ w: 120, lens: [600] },
+	]
+
 	const finishesSolid = [
 		{ id: "raw", label: "Raw (16 mm)", imageUrl: "/images/materials/brut.png" },
 		{ id: "varnished", label: "Varnished (15 mm)", variants: ["Natural Varnish Mat", "Atacama", "Alabaster", "Karamel"], imageUrl: "/images/materials/vernis.png" },
@@ -65,9 +77,19 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	]
 
 	const knotOptions = [
-		{ id: "without", label: "Without Knots", imageUrl: "/images/materials/withoutknots.jpg" },
-		{ id: "some", label: "Some Knots", imageUrl: "/images/materials/some knots.jpg" },
-		{ id: "with", label: "With Knots", imageUrl: "/images/materials/with knots.jpg" },
+		{ id: "without", label: "Without Knots", description: "Exclusive nœuds ≤ 2 mm", imageUrl: "/images/materials/withoutknots.jpg" },
+		{ id: "some", label: "Some Knots", description: "Elegance nœuds ≤ 12–15 mm", imageUrl: "/images/materials/some knots.jpg" },
+		{ id: "with", label: "With Knots", description: "Rustic nœuds ≤ 20–25 mm", imageUrl: "/images/materials/with knots.jpg" },
+	]
+
+	const bevelOptions = [
+		{ id: "4v", label: "4V Bevel" },
+		{ id: "without", label: "Without Bevel" },
+	]
+
+	const brushingOptions = [
+		{ id: "brushed", label: "Brushed" },
+		{ id: "without", label: "Without brushed" },
 	]
 
 	// Ruler constants for display
@@ -341,29 +363,94 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										</div>
 									)}
 
-									{mode === "engineering" && pattern === "Straight Plank" && (
+									{mode === "engineering" && pattern && (
 										<div className="space-y-3">
-											{engineeringStraight.map((r) => (
-												<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
-													<div className="font-medium text-sm mb-2">{r.w} mm</div>
-													<div className="flex justify-center flex-wrap gap-2 mb-2">
-														{r.lens.map((L) => (
-															<button
-																key={L}
-																onClick={() => setDimensions(`${r.w} × ${L} mm`)}
-																className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
-																	dimensions === `${r.w} × ${L} mm`
-																		? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
-																		: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
-																}`}
-															>
-																{L} mm
-															</button>
-														))}
+											{pattern === "Straight Plank" && (
+												<>
+													<div className="text-center text-sm font-medium text-muted-foreground mb-3">
+														Straight Plank (Rainure & Languette)
 													</div>
-													<div className="text-xs text-muted-foreground">(2-ply oak, pine support, T&G)</div>
-												</div>
-											))}
+													{engineeringStraight.map((r) => (
+														<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
+															<div className="font-medium text-sm mb-2">{r.w} mm</div>
+															<div className="flex justify-center flex-wrap gap-2 mb-2">
+																{r.lens.map((L) => (
+																	<button
+																		key={L}
+																		onClick={() => setDimensions(`${r.w} × ${L} mm`)}
+																		className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
+																			dimensions === `${r.w} × ${L} mm`
+																				? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																				: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																		}`}
+																	>
+																		{L} mm
+																	</button>
+																))}
+															</div>
+														</div>
+													))}
+													<div className="text-xs text-muted-foreground text-center mt-2">
+														(Toutes les lames sont en chêne 2 plis, support pin, profil rainure & languette standard.)
+													</div>
+												</>
+											)}
+
+											{pattern === "Herringbone" && (
+												<>
+													<div className="text-center text-sm font-medium text-muted-foreground mb-3">
+														Herringbone
+													</div>
+													{engineeringHerringbone.map((r) => (
+														<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
+															<div className="font-medium text-sm mb-2">{r.w} mm</div>
+															<div className="flex justify-center flex-wrap gap-2 mb-2">
+																{r.lens.map((L) => (
+																	<button
+																		key={L}
+																		onClick={() => setDimensions(`${r.w} × ${L} mm`)}
+																		className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
+																			dimensions === `${r.w} × ${L} mm`
+																				? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																				: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																		}`}
+																	>
+																		{L} mm
+																	</button>
+																))}
+															</div>
+														</div>
+													))}
+												</>
+											)}
+
+											{pattern === "Chevron" && (
+												<>
+													<div className="text-center text-sm font-medium text-muted-foreground mb-3">
+														Chevron
+													</div>
+													{engineeringChevron.map((r) => (
+														<div key={r.w} className="text-center border rounded-lg p-3 bg-muted/20">
+															<div className="font-medium text-sm mb-2">{r.w} mm</div>
+															<div className="flex justify-center flex-wrap gap-2 mb-2">
+																{r.lens.map((L) => (
+																	<button
+																		key={L}
+																		onClick={() => setDimensions(`${r.w} × ${L} mm`)}
+																		className={`px-4 py-2 rounded-full border-2 transition-all duration-200 text-sm font-medium ${
+																			dimensions === `${r.w} × ${L} mm`
+																				? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+																				: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50"
+																		}`}
+																	>
+																		{L} mm
+																	</button>
+																))}
+															</div>
+														</div>
+													))}
+												</>
+											)}
 										</div>
 									)}
 								</div>
@@ -391,6 +478,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 												</div>
 											)}
 											<div className="text-[11px] truncate text-center">{k.label}</div>
+											<div className="text-[9px] text-muted-foreground text-center leading-tight">{k.description}</div>
 										</button>
 									))}
 								</div>
@@ -446,12 +534,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						{/* Bevel */}
 						{pattern && (
 							<div className="space-y-2">
-								<p className="text-xs text-muted-foreground">Bevel</p>
+								<p className="text-xs text-muted-foreground">Bevel Type</p>
 								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-									{[
-										{ id: '4V', label: '4V Bevel', src: '/images/materials/Capture d’écran 2025-11-13 à 00.50.42.png' },
-										{ id: 'none', label: 'No Bevel', src: '/images/materials/Capture d’écran 2025-11-13 à 00.50.34 (1).png' },
-									].map((b) => (
+									{bevelOptions.map((b) => (
 										<button
 											key={b.id}
 											onClick={() => setBevel(b.id)}
@@ -461,7 +546,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50'
 											}`}>
 											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+												<img src={encodeURI(`/images/materials/${b.id === '4v' ? 'Capture d’écran 2025-11-13 à 00.50.42.png' : 'Capture d’écran 2025-11-13 à 00.50.34 (1).png'}`)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 											</div>
 											<div className="text-[11px] truncate text-center">{b.label}</div>
 										</button>
@@ -469,14 +554,12 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 								</div>
 							</div>
 						)}
+						{/* Brushing */}
 						{pattern && (
 							<div className="space-y-2">
 								<p className="text-xs text-muted-foreground">Brushing</p>
 								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-									{[
-										{ id: 'brushed', label: 'Brushed', src: '/images/materials/brushed.png' },
-										{ id: 'none', label: 'No Brushing', src: '/images/materials/no-brushing.png' },
-									].map((b) => (
+									{brushingOptions.map((b) => (
 										<button
 											key={b.id}
 											onClick={() => setBrushing(b.id)}
@@ -486,14 +569,14 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50'
 											}`}>
 											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-												<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+												<img src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
 											</div>
 											<div className="text-[11px] truncate text-center">{b.label}</div>
 										</button>
 									))}
 								</div>
 							</div>
-							)}
+						)}
 							
 
 						{/* Apply Button */}
