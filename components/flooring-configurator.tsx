@@ -181,76 +181,67 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 	// For inline mode, render compact UI like Materials/Colors sections
 	if (inline) {
 		return (
-			<div className="space-y-3">
-				<h3 className="text-sm font-bold text-foreground">Flooring Configurator</h3>
-
+			<div className="space-y-2.5">
 				{/* Construction Type */}
-				<div className="space-y-2">
-					<p className="text-xs text-muted-foreground">Construction</p>
-					<div className="grid grid-cols-2 gap-4">
+				<div className="space-y-1.5">
+					<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+						<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+						Construction Type
+					</p>
+					<div className="grid grid-cols-2 gap-2">
 						<button
 							onClick={() => { setMode("solid"); resetSteps() }}
-							className={`p-4 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95 ${
+							className={`p-2 rounded-lg border-2 transition-all duration-300 active:scale-95 ${
 								mode === "solid"
-									? "bg-amber-500/10 border-amber-500 shadow-md scale-105"
-									: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg"
+									? "bg-amber-500/10 border-amber-500 shadow-md"
+									: "bg-background border-border hover:border-amber-500/50"
 							}`}
 						>
-							<div className="aspect-[4/3] mb-3 rounded overflow-hidden">
+							<div className="aspect-[4/3] mb-1.5 rounded overflow-hidden">
 								<img
 									src="/images/materials/parquet-massif.jpg"
-									alt="Solid Wood Flooring"
+									alt="Solid"
 									className="w-full h-full object-cover"
-									width={320}
-									height={240}
+									width={160}
+									height={120}
 									loading="eager"
-									decoding="async"
-									fetchPriority="high"
 								/>
 							</div>
 							<div className="text-center">
-								<div className={`text-sm font-medium ${
+								<div className={`text-xs font-semibold ${
 									mode === "solid"
 										? "text-amber-700 dark:text-amber-400"
 										: "text-foreground"
 								}`}>
 									Solid
 								</div>
-								<div className="text-xs text-muted-foreground mt-1">
-									100% Solid Wood
-								</div>
 							</div>
 						</button>
 						<button
 							onClick={() => { setMode("engineering"); resetSteps() }}
-							className={`p-4 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95 ${
+							className={`p-2 rounded-lg border-2 transition-all duration-300 active:scale-95 ${
 								mode === "engineering"
-									? "bg-amber-500/10 border-amber-500 shadow-md scale-105"
-									: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg"
+									? "bg-amber-500/10 border-amber-500 shadow-md"
+									: "bg-background border-border hover:border-amber-500/50"
 							}`}
 						>
-							<div className="aspect-[4/3] mb-3 rounded overflow-hidden">
+							<div className="aspect-[4/3] mb-1.5 rounded overflow-hidden">
 								<img
 									src="/images/materials/contrecolles.jpg"
-									alt="Engineered Wood Flooring"
+									alt="Engineering"
 									className="w-full h-full object-cover"
-									width={320}
-									height={240}
+									width={160}
+									height={120}
 									loading="eager"
-									decoding="async"
-									fetchPriority="high"
 								/>
 							</div>
 							<div className="text-center">
-								<div className={`text-sm font-medium ${
+								<div className={`text-xs font-semibold ${
 									mode === "engineering"
 										? "text-amber-700 dark:text-amber-400"
 										: "text-foreground"
 								}`}>
 									Engineering
-								</div>
-								<div className="text-xs text-muted-foreground mt-1">
-									Multi-layer Construction
 								</div>
 							</div>
 						</button>
@@ -260,9 +251,12 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 				{mode && (
 					<>
 						{/* Pattern */}
-						<div ref={patternRef} className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
-							<p className="text-xs text-muted-foreground">Pattern</p>
-							<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+						<div ref={patternRef} className="space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-500">
+							<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+								<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+								Pattern
+							</p>
+							<div className="grid grid-cols-3 gap-2">
 								{(mode === "solid" ? solidPatterns : engineeringPatterns).map((p) => {
 									const getPatternImage = (pattern: string) => {
 										switch (pattern) {
@@ -283,34 +277,29 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										<button
 											key={p}
 											onClick={() => setPattern(p)}
-											className={`p-3 rounded-lg border-2 transition-all duration-300 relative hover:scale-105 active:scale-95 ${
+											className={`p-1.5 rounded-lg border-2 transition-all duration-300 relative active:scale-95 ${
 												pattern === p
-													? "bg-amber-500/10 border-amber-500 shadow-md scale-105"
-													: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg"
+													? "bg-amber-500/10 border-amber-500 shadow-md"
+													: "bg-background border-border hover:border-amber-500/50"
 											}`}
 										>
-											<PriceBadge 
-												optionType="pattern" 
-												optionValue={p} 
-												baseConfig={{ mode, dimensions, knotCategory, finish, finishVariant, bevel, brushing }} 
-											/>
 											{patternImage && (
-												<div className="aspect-square mb-2 rounded overflow-hidden">
+												<div className="aspect-square mb-1 rounded overflow-hidden">
 													<img
 														src={patternImage}
-														alt={`${p} Pattern`}
+														alt={p}
 														className="w-full h-full object-cover"
 														loading="lazy"
 													/>
 												</div>
 											)}
 											<div className="text-center">
-												<div className={`text-xs font-medium ${
+												<div className={`text-[10px] font-semibold leading-tight ${
 													pattern === p
 														? "text-amber-700 dark:text-amber-400"
 														: "text-foreground"
 												}`}>
-													{p}
+													{p.replace(' Plank', '')}
 												</div>
 											</div>
 										</button>
@@ -321,17 +310,19 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 						{/* Dimensions */}
 						{pattern && (
-							<div ref={dimensionsRef} className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
-								<p className="text-xs text-muted-foreground">Selected Dimensions</p>
+							<div ref={dimensionsRef} className="space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-500">
+								<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+									<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+									Width
+								</p>
 								
-								{/* Static Ruler Display */}
-								<div className="bg-gradient-to-br from-amber-50/50 to-amber-100/30 dark:from-amber-950/20 dark:to-amber-900/10 rounded-lg p-3 border border-amber-200/50 dark:border-amber-800/30 shadow-sm">
-									<div className="flex items-center justify-between mb-2">
-										<span className="text-[10px] font-medium text-amber-700/70 dark:text-amber-400/70">Width</span>
-										<span className="text-sm font-bold text-amber-700 dark:text-amber-400">{rulerPosition} mm</span>
+								{/* Compact Ruler Display */}
+								<div className="bg-gradient-to-br from-amber-50/50 to-amber-100/30 dark:from-amber-950/20 dark:to-amber-900/10 rounded-lg p-2 border border-amber-200/50 dark:border-amber-800/30">
+									<div className="flex items-center justify-center mb-1.5">
+										<span className="text-base font-bold text-amber-700 dark:text-amber-400">{rulerPosition} mm</span>
 									</div>
 									
-									<div className="relative" style={{ height: '24px' }}>
+									<div className="relative" style={{ height: '20px' }}>
 										{/* Main ruler line with gradient */}
 										<div className="h-1 bg-gradient-to-r from-amber-400/30 via-amber-600 to-amber-400/30 rounded-full absolute top-3 left-0 right-0 shadow-sm"></div>
 										
@@ -586,33 +577,28 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 						{/* Knot Category */}
 						{pattern && dimensions && (
-							<div ref={knotsRef} className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
-								<p className="text-xs text-muted-foreground">Knots</p>
-								<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+							<div ref={knotsRef} className="space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-500">
+								<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+									<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">4</span>
+									Knots
+								</p>
+								<div className="grid grid-cols-3 gap-2">
 									{knotOptions.map((k) => (
 										<button
 											key={k.id}
 											onClick={() => setKnotCategory(k.id)}
-											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 text-xs font-medium relative hover:scale-105 active:scale-95 ${
+											className={`flex flex-col items-center gap-1 p-1.5 rounded-lg transition-all duration-300 text-xs font-medium relative active:scale-95 border-2 ${
 												knotCategory === k.id
-													? "bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md scale-105"
-													: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg"
+													? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+													: "bg-background border-border hover:border-amber-500/50"
 											}`}
 										>
-											<PriceBadge 
-												optionType="knotCategory" 
-												optionValue={k.id} 
-												baseConfig={{ mode, pattern, dimensions, knotCategory: k.id, finish, finishVariant, bevel, brushing }} 
-											/>
 											{k.imageUrl && (
-												<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}> 
-													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+												<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20"> 
+													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" loading="lazy" />
 												</div>
 											)}
-											<div className="text-[11px] truncate text-center">{k.label}</div>
-											{mode === "engineering" && k.description && (
-												<div className="text-[9px] text-muted-foreground text-center leading-tight">{k.description}</div>
-											)}
+											<div className="text-[9px] font-semibold truncate text-center w-full">{k.label.replace(' Knots', '')}</div>
 										</button>
 									))}
 								</div>
@@ -621,49 +607,42 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 						{/* Finish */}
 						{pattern && dimensions && knotCategory && (
-							<div ref={finishRef} className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
-								<p className="text-xs text-muted-foreground">Finish</p>
-								<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+							<div ref={finishRef} className="space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-500">
+								<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+									<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">5</span>
+									Finish
+								</p>
+								<div className="grid grid-cols-3 gap-2">
 									{(mode === "solid" ? finishesSolid : finishesEngineering).map((f) => (
 										<div key={f.id} className="flex flex-col items-center">
 											<button
 												onClick={() => { setFinish(f.id); setFinishVariant(null) }}
-												className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 text-xs font-medium w-full relative hover:scale-105 active:scale-95 ${
+												className={`flex flex-col items-center gap-1 p-1.5 rounded-lg transition-all duration-300 text-xs font-medium w-full relative active:scale-95 border-2 ${
 													finish === f.id
-														? "bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md scale-105"
-														: "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg"
+														? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md"
+														: "bg-background border-border hover:border-amber-500/50"
 												}`}
 											>
-												<PriceBadge 
-													optionType="finish" 
-													optionValue={f.id} 
-													baseConfig={{ mode, pattern, dimensions, knotCategory, finish: f.id, finishVariant, bevel, brushing }} 
-												/>
 												{f.imageUrl && (
-													<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-														<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+													<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20">
+														<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" loading="lazy" />
 													</div>
 												)}
-												<div className="text-[11px] truncate text-center">{f.label}</div>
+												<div className="text-[9px] font-semibold truncate text-center w-full">{f.label.split(' ')[0]}</div>
 											</button>
 
 											{f.variants && finish === f.id && (
-												<div className="flex gap-2 mt-2 flex-wrap justify-center w-full">
+												<div className="flex gap-1 mt-1.5 flex-wrap justify-center w-full col-span-3">
 													{f.variants.map((v: string) => (
 														<button
 															key={v}
 															onClick={() => setFinishVariant(v)}
-															className={`px-2 py-1 rounded-full text-[11px] border-2 transition-all duration-300 relative hover:scale-110 active:scale-95 ${
+															className={`px-2 py-0.5 rounded-full text-[9px] border transition-all duration-300 relative active:scale-95 ${
 																finishVariant === v
-																	? "bg-amber-500/10 border-amber-500 text-amber-700 scale-110"
-																	: "bg-background border-border hover:border-amber-500/50 hover:shadow-md"
+																	? "bg-amber-500 border-amber-500 text-white"
+																	: "bg-background border-border hover:border-amber-500/50"
 															}`}
 														>
-															<PriceBadge 
-																optionType="finish" 
-																optionValue={f.id} 
-																baseConfig={{ mode, pattern, dimensions, knotCategory, finish: f.id, finishVariant: v, bevel, brushing }} 
-															/>
 															{v}
 														</button>
 													))}
@@ -677,9 +656,12 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 						{/* Bevel */}
 						{pattern && dimensions && knotCategory && finish && (
-							<div ref={bevelRef} className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
-								<p className="text-xs text-muted-foreground">Bevel Type</p>
-								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							<div ref={bevelRef} className="space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-500">
+								<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+									<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">6</span>
+									Bevel
+								</p>
+								<div className="grid grid-cols-2 gap-2">
 									{bevelOptions.map((b) => (
 										<button
 											key={b.id}
@@ -706,28 +688,25 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 						)}
 						{/* Brushing */}
 						{pattern && dimensions && knotCategory && finish && bevel && (
-							<div ref={brushingRef} className="space-y-2 animate-in fade-in slide-in-from-top-4 duration-500">
-								<p className="text-xs text-muted-foreground">Brushing</p>
-								<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							<div ref={brushingRef} className="space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-500">
+								<p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+									<span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">7</span>
+									Brushing
+								</p>
+								<div className="grid grid-cols-2 gap-2">
 									{brushingOptions.map((b) => (
 										<button
 											key={b.id}
 											onClick={() => setBrushing(b.id)}
-											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 text-xs font-medium w-full relative hover:scale-105 active:scale-95 ${
+											className={`flex flex-col items-center gap-1 p-1.5 rounded-lg transition-all duration-300 text-xs font-medium w-full relative active:scale-95 border-2 ${
 												brushing === b.id
-													? 'bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md scale-105'
-													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg'
+													? 'bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md'
+													: 'bg-background border-border hover:border-amber-500/50'
 											}`}>
-											<PriceBadge 
-												optionType="brushing" 
-												optionValue={b.id} 
-												baseConfig={{ mode, pattern, dimensions, knotCategory, finish, finishVariant, bevel, brushing: b.id }} 
-												showExtra={true}
-											/>
-											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-												<img src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+											<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20">
+												<img src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} className="w-full h-full object-cover" loading="lazy" />
 											</div>
-											<div className="text-[11px] truncate text-center">{b.label}</div>
+											<div className="text-[9px] font-semibold truncate text-center w-full">{b.label.replace(' brushed', '')}</div>
 										</button>
 									))}
 								</div>

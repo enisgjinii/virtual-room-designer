@@ -371,8 +371,8 @@ export default function RoomVisualizer() {
   // nested tab for appearance panel (colors or textures)
   const [appearanceTab, setAppearanceTab] = useState<"colors" | "textures">("colors")
   // feature flags to hide materials/appearance UI when not needed
-  const showMaterials = false
-  const showAppearance = false
+  const showMaterials = true
+  const showAppearance = true
   // Loading state for 3D model
   const [isModelLoading, setIsModelLoading] = useState(true)
   const [showContactModal, setShowContactModal] = useState(false)
@@ -1174,56 +1174,116 @@ export default function RoomVisualizer() {
   return (
     <div className="flex h-screen bg-background relative">
 
-      {/* Bottom navigation bar - mobile and tablet only */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border shadow-lg">
-        <div className="grid grid-cols-3 gap-1 p-2 pb-safe">
-          <button
-            className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
-              mobileTab === "design" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-            onClick={() => setMobileTab(mobileTab === "design" ? null : "design")}
-          >
-            <Layers className="h-5 w-5" />
-            <span className="text-[10px] font-medium">{t.design}</span>
-          </button>
+      {/* Bottom navigation bar - mobile and tablet only - Compact & Friendly */}
+      <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40">
+        <div className="bg-card/98 backdrop-blur-xl border border-border shadow-2xl rounded-2xl overflow-hidden">
+          {/* Compact Price Display */}
+          <div className="bg-gradient-to-r from-amber-500 to-amber-600 px-3 py-2">
+            <div className="flex items-center justify-between text-white">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-bold">
+                  {(() => { const bd = getPriceBreakdown(); return bd.finalPrice === 0 ? '0' : bd.finalPrice.toLocaleString() })()}
+                </span>
+                <span className="text-sm opacity-90">€/m²</span>
+              </div>
+              <input
+                type="number"
+                value={squareMeters}
+                onChange={(e) => setSquareMeters(e.target.value)}
+                placeholder="0"
+                className="w-16 px-2 py-1 text-sm text-center bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50"
+                min="0"
+                step="0.1"
+              />
+            </div>
+          </div>
 
-          <button
-            className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
-              mobileTab === "appearance" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-            onClick={() => setMobileTab(mobileTab === "appearance" ? null : "appearance")}
-          >
-            <Palette className="h-5 w-5" />
-            <span className="text-[10px] font-medium">{t.style}</span>
-          </button>
+          {/* Step Navigation */}
+          <div className="flex bg-card p-1.5">
+            <button
+              className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 active:scale-95 ${
+                mobileTab === "design" 
+                  ? "bg-amber-500 text-white shadow-md" 
+                  : "text-muted-foreground hover:bg-muted/50"
+              }`}
+              onClick={() => setMobileTab(mobileTab === "design" ? null : "design")}
+            >
+              <div className={`flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold ${
+                mobileTab === "design" ? "bg-white text-amber-500" : "bg-muted text-muted-foreground"
+              }`}>1</div>
+              <span className="text-xs font-semibold">{t.design}</span>
+            </button>
 
-          <button
-            className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors ${
-              mobileTab === "checkout" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-            onClick={() => setMobileTab(mobileTab === "checkout" ? null : "checkout")}
-          >
-            <Package className="h-5 w-5" />
-            <span className="text-[10px] font-medium">{t.order}</span>
-          </button>
+            <button
+              className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 active:scale-95 ${
+                mobileTab === "appearance" 
+                  ? "bg-amber-500 text-white shadow-md" 
+                  : "text-muted-foreground hover:bg-muted/50"
+              }`}
+              onClick={() => setMobileTab(mobileTab === "appearance" ? null : "appearance")}
+            >
+              <div className={`flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold ${
+                mobileTab === "appearance" ? "bg-white text-amber-500" : "bg-muted text-muted-foreground"
+              }`}>2</div>
+              <span className="text-xs font-semibold">{t.style}</span>
+            </button>
+
+            <button
+              className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 active:scale-95 ${
+                mobileTab === "checkout" 
+                  ? "bg-gradient-to-r from-teal-500 to-teal-600 text-white shadow-md" 
+                  : "text-muted-foreground hover:bg-muted/50"
+              }`}
+              onClick={() => setMobileTab(mobileTab === "checkout" ? null : "checkout")}
+            >
+              <div className={`flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold ${
+                mobileTab === "checkout" ? "bg-white text-teal-600" : "bg-muted text-muted-foreground"
+              }`}>3</div>
+              <span className="text-xs font-semibold">{t.order}</span>
+            </button>
+          </div>
         </div>
       </div>
 
 
 
-      {/* Design Panel - Materials & Thickness - mobile/tablet only */}
+      {/* Design Panel - Step 1: Choose Your Flooring - mobile/tablet only */}
+      {mobileTab === "design" && (
+        <div className="lg:hidden fixed inset-0 z-[9998] bg-black/30 backdrop-blur-sm" onClick={() => setMobileTab(null)} />
+      )}
       <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-[9999] pointer-events-auto bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
+        className={`lg:hidden fixed bottom-0 left-0 right-0 z-[9999] pointer-events-auto bg-card/98 backdrop-blur-xl border-t-2 border-amber-500 shadow-2xl max-h-[75vh] overflow-auto transform transition-all duration-300 ease-out rounded-t-3xl ${
           mobileTab === "design" ? "translate-y-0" : "translate-y-full"
         }`}
       >
-        <div className="p-4 space-y-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">{t.designOptions}</h3>
-            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
-              <X className="h-5 w-5" />
+        {/* Drag Handle */}
+        <div className="flex justify-center pt-2 pb-1">
+          <div className="w-12 h-1 bg-muted-foreground/30 rounded-full"></div>
+        </div>
+        
+        <div className="px-4 pt-2 pb-36">
+          {/* Step Header */}
+          <div className="flex items-center gap-3 mb-4 pb-3 border-b border-border">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-amber-500 text-white font-bold text-sm">1</div>
+            <div className="flex-1">
+              <h3 className="text-base font-bold text-foreground">Choose Your Flooring</h3>
+              <p className="text-xs text-muted-foreground">Select type, pattern & dimensions</p>
+            </div>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setMobileTab(null)}
+              className="hover:bg-muted/50 rounded-full h-7 w-7"
+            >
+              <X className="h-3.5 w-3.5" />
             </Button>
           </div>
+
+          {/* Flooring Configurator for Mobile */}
+          <FlooringConfigurator
+            inline
+            onApply={handleConfiguratorApply}
+          />
 
           {/* Materials Section (removed) */}
           {showMaterials && (
@@ -1254,61 +1314,196 @@ export default function RoomVisualizer() {
         </div>
       </div>
 
-  {/* Appearance Panel - Colors & Textures - mobile/tablet only */}
-
-
+  {/* Appearance/Checkout Panel - mobile/tablet only */}
+      {(mobileTab === "appearance" || mobileTab === "checkout") && (
+        <div className="lg:hidden fixed inset-0 z-[9998] bg-black/30 backdrop-blur-sm" onClick={() => setMobileTab(null)} />
+      )}
       <div
-        className={`lg:hidden fixed bottom-16 left-0 right-0 z-[9999] pointer-events-auto bg-card border-t border-border shadow-lg max-h-[60vh] overflow-auto transform transition-transform duration-300 ease-out ${
-          mobileTab === "appearance" ? "translate-y-0" : "translate-y-full"
-        }`}
+        className={`lg:hidden fixed bottom-0 left-0 right-0 z-[9999] pointer-events-auto bg-card/98 backdrop-blur-xl shadow-2xl max-h-[75vh] overflow-auto transform transition-all duration-300 ease-out rounded-t-3xl ${
+          (mobileTab === "appearance" || mobileTab === "checkout") ? "translate-y-0" : "translate-y-full"
+        } ${mobileTab === "appearance" ? "border-t-2 border-amber-500" : "border-t-2 border-teal-500"}`}
       >
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">{t.orderNow}</h3>
-            <Button variant="ghost" size="icon" onClick={() => setMobileTab(null)}>
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-
-          {/* Ready-in-days animated banner (replaces countdown) */}
-          <ReadyInDaysBanner targetDays={42} t={t} />
-
-          {/* Price Display */}
-          <div className="bg-black dark:bg-white text-white dark:text-black px-4 py-4 rounded-lg mb-4">
-            <div className="text-center">
-              <div className="text-3xl font-bold mb-2">{getPriceBreakdown().finalPrice.toLocaleString()} €</div>
-              <div className="text-xs opacity-80">
-                {t.freeDelivery}<br />
-                {t.deliveryTime}
-              </div>
+        {/* Drag Handle */}
+        <div className="flex justify-center pt-2 pb-1">
+          <div className="w-12 h-1 bg-muted-foreground/30 rounded-full"></div>
+        </div>
+        
+        <div className="px-4 pt-2 pb-36">
+          {/* Step Header */}
+          <div className="flex items-center gap-3 mb-4 pb-3 border-b border-border">
+            <div className={`flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm text-white ${
+              mobileTab === "checkout" ? "bg-teal-500" : "bg-amber-500"
+            }`}>
+              {mobileTab === "checkout" ? "3" : "2"}
             </div>
+            <div className="flex-1">
+              <h3 className="text-base font-bold text-foreground">
+                {mobileTab === "checkout" ? "Complete Your Order" : "Customize Style"}
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {mobileTab === "checkout" ? "Review & place your order" : "Pick colors & materials"}
+              </p>
+            </div>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setMobileTab(null)}
+              className="hover:bg-muted/50 rounded-full h-7 w-7"
+            >
+              <X className="h-3.5 w-3.5" />
+            </Button>
           </div>
 
-          {/* Action Buttons */}
-          <div className="space-y-2">
-            <Button
-              onClick={() => {
-                handleQuoteRequest()
-                setMobileTab(null)
-              }}
-              variant="outline"
-              className="w-full h-12 text-base font-semibold"
-            >
-              <Clipboard className="h-5 w-5 mr-2" />
-              {t.submitRequest}
-            </Button>
-            
-            <Button
-              onClick={() => {
-                handleOrder()
-                setMobileTab(null)
-              }}
-              className="w-full h-12 text-base font-semibold bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg"
-            >
-              <Package className="h-5 w-5 mr-2" />
-              {t.orderNow}
-            </Button>
-          </div>
+          {/* Show colors/materials for appearance tab */}
+          {mobileTab === "appearance" && showMaterials && (
+            <>
+              <div className="space-y-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <Palette className="h-4 w-4 text-amber-500" />
+                  <h4 className="text-sm font-semibold text-foreground">{t.colors}</h4>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {COLOR_OPTIONS.slice(0, 8).map((color) => {
+                    const isSelected = selectedColor === color.id
+                    return (
+                      <button
+                        key={color.id}
+                        onClick={() => setSelectedColor(color.id)}
+                        className={`relative aspect-square rounded-xl border-2 transition-all duration-200 overflow-hidden ${
+                          isSelected
+                            ? "border-amber-500 ring-2 ring-amber-500/50 scale-105 shadow-lg"
+                            : "border-border hover:border-amber-500/50 hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: color.id }}
+                      >
+                        {isSelected && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center">
+                              <div className="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                            </div>
+                          </div>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-amber-500" />
+                  <h4 className="text-sm font-semibold text-foreground">{t.materials}</h4>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {MATERIALS.map((material) => {
+                    const isSelected = selectedMaterial === material.id
+                    const Icon = material.icon
+                    return (
+                      <button
+                        key={material.id}
+                        onClick={() => setSelectedMaterial(material.id)}
+                        className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 transition-all text-xs font-medium ${
+                          isSelected
+                            ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md scale-105"
+                            : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:scale-105"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 flex-shrink-0" />
+                        <span className="truncate">{String(t[material.nameKey as keyof typeof t])}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Checkout content */}
+          {mobileTab === "checkout" && (
+            <>
+              {/* Quick Summary */}
+              <div className="bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-950 dark:to-teal-900 rounded-2xl p-4 mb-3 border border-teal-200 dark:border-teal-800">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center">
+                      <Package className="h-4 w-4 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-teal-700 dark:text-teal-300 font-medium">Total Price</div>
+                      <div className="text-2xl font-bold text-teal-900 dark:text-teal-100">
+                        {getPriceBreakdown().finalPrice.toLocaleString()} €
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs text-teal-700 dark:text-teal-300">Area</div>
+                    <div className="text-lg font-bold text-teal-900 dark:text-teal-100">{squareMeters || "0"} m²</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-2 text-xs text-teal-700 dark:text-teal-300">
+                  <div className="flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 rounded-full bg-teal-500"></div>
+                    <span>{t.freeDelivery}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 rounded-full bg-teal-500"></div>
+                    <span>Ready in 42 days</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-2">
+                <Button
+                  onClick={() => {
+                    handleQuoteRequest()
+                    setMobileTab(null)
+                  }}
+                  variant="outline"
+                  className="w-full h-11 text-sm font-semibold border-2 hover:bg-muted/50"
+                >
+                  <Clipboard className="h-4 w-4 mr-2" />
+                  Get Free Quote
+                </Button>
+                
+                <Button
+                  onClick={() => {
+                    handleOrder()
+                    setMobileTab(null)
+                  }}
+                  className="w-full h-12 text-base font-bold bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg hover:shadow-xl transition-all"
+                >
+                  <Package className="h-5 w-5 mr-2" />
+                  Order Now
+                </Button>
+              </div>
+
+              {/* Trust Indicators */}
+              <div className="mt-4 pt-4 border-t border-border">
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="flex flex-col items-center gap-1">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                      <span className="text-lg">✓</span>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">Quality Guaranteed</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                      <span className="text-lg">🚚</span>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">Free Delivery</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                      <span className="text-lg">💬</span>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">24/7 Support</span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -1526,8 +1721,8 @@ export default function RoomVisualizer() {
 
 
 
-      {/* Floating Price Table */}
-      <div className="fixed top-4 right-4 lg:left-4 lg:right-auto z-[10000] bg-card/95 backdrop-blur-md border border-border rounded-lg shadow-xl p-4 min-w-[280px] max-w-[320px] transition-all duration-200">
+      {/* Floating Price Table - Hidden on mobile */}
+      <div className="hidden lg:block fixed top-4 right-4 lg:left-4 lg:right-auto z-[10000] bg-card/95 backdrop-blur-md border border-border rounded-lg shadow-xl p-4 min-w-[280px] max-w-[320px] transition-all duration-200">
             <div className="space-y-3">
           {/* Square Meters Input */}
           <div className="space-y-2">
