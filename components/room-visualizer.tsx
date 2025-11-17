@@ -357,8 +357,6 @@ export default function RoomVisualizer() {
   const [flooringConfig, setFlooringConfig] = useState<any>(null)
   // Square meters input
   const [squareMeters, setSquareMeters] = useState<string>("")
-  // Price list modal
-  const [showPriceListModal, setShowPriceListModal] = useState(false)
   // removed debug toggles: FlipY and DoubleSide (keep behavior deterministic)
   const [exposure, setExposure] = useState<number>(0.25)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
@@ -1409,15 +1407,7 @@ export default function RoomVisualizer() {
     <div className="hidden md:block fixed md:absolute top-0 md:top-6 right-0 md:right-6 z-30 w-full md:w-96 lg:w-80 xl:w-96 h-full md:h-auto md:max-h-[calc(100vh-48px)] bg-card border-l md:border border-border md:rounded-xl shadow-2xl overflow-visible">
         <div className="overflow-y-auto overflow-x-visible h-full md:max-h-[calc(100vh-48px)] p-4 md:p-6 space-y-4 md:space-y-6 pb-24 md:pb-6 rounded-xl">
           
-          {/* Header */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-2 flex-1">
-              <h2 className="text-lg font-bold text-foreground">{t.editingPlanks}</h2>
-              <div className="text-xs font-mono bg-muted/50 px-3 py-2 rounded-lg truncate text-muted-foreground">
-                Modern_Living_Room_Planks_0
-              </div>
-            </div>
-          </div>
+
 
           {/* Flooring Configurator Section */}
           <FlooringConfigurator
@@ -1534,65 +1524,10 @@ export default function RoomVisualizer() {
         isSubmitting={isSubmitting}
       />
 
-      {/* Price List Modal */}
-      <Dialog open={showPriceListModal} onOpenChange={setShowPriceListModal}>
-        <DialogContent className="max-w-6xl max-h-[80vh] overflow-y-auto z-[11000]">
-          <DialogHeader>
-            <DialogTitle>{t.completePriceList || "Complete Price List"}</DialogTitle>
-            <DialogDescription>
-              {t.priceListDescription || "All available flooring prices by product type, dimensions, grade, and finish. Valid since"} {priceList.price_list.valid_since}.
-            </DialogDescription>
-          </DialogHeader>
 
-          <div className="space-y-6">
-            {Object.entries(priceList.price_list.products).map(([productType, dimensions]: [string, any]) => (
-              <div key={productType} className="space-y-4">
-                <h3 className="text-lg font-semibold capitalize">
-                  {productType.replace('_', ' ')}
-                </h3>
-
-                {dimensions.map((dimension: any, dimIndex: number) => (
-                  <div key={dimIndex} className="border rounded-lg p-4">
-                    <h4 className="text-md font-medium mb-3">{dimension.dimensions}</h4>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="text-left py-2 px-2 font-medium">Grade</th>
-                            <th className="text-right py-2 px-2 font-medium">Brut 16mm</th>
-                            <th className="text-right py-2 px-2 font-medium">Varnish Transparent</th>
-                            <th className="text-right py-2 px-2 font-medium">Varnish Colored</th>
-                            <th className="text-right py-2 px-2 font-medium">Varnish Topaz</th>
-                            <th className="text-right py-2 px-2 font-medium">Oil Transparent</th>
-                            <th className="text-right py-2 px-2 font-medium">Oil Colored</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {dimension.grades.map((grade: any, gradeIndex: number) => (
-                            <tr key={gradeIndex} className="border-b border-border/50">
-                              <td className="py-2 px-2 font-medium">{grade.grade}</td>
-                              <td className="text-right py-2 px-2">{grade.brut_16mm?.toFixed(1)} €</td>
-                              <td className="text-right py-2 px-2">{grade.varnish_transparent?.toFixed(1)} €</td>
-                              <td className="text-right py-2 px-2">{grade.varnish_colored?.toFixed(1)} €</td>
-                              <td className="text-right py-2 px-2">{grade.varnish_topaz?.toFixed(1)} €</td>
-                              <td className="text-right py-2 px-2">{grade.oil_transparent?.toFixed(1)} €</td>
-                              <td className="text-right py-2 px-2">{grade.oil_colored?.toFixed(1)} €</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* Floating Price Table */}
-      <div className={`fixed top-4 right-4 lg:left-4 lg:right-auto z-[10000] bg-card/95 backdrop-blur-md border border-border rounded-lg shadow-xl p-4 min-w-[280px] max-w-[320px] transition-all duration-200 ${showPriceListModal ? 'opacity-10 pointer-events-none scale-95' : 'opacity-100'}`}>
+      <div className="fixed top-4 right-4 lg:left-4 lg:right-auto z-[10000] bg-card/95 backdrop-blur-md border border-border rounded-lg shadow-xl p-4 min-w-[280px] max-w-[320px] transition-all duration-200">
             <div className="space-y-3">
           {/* Square Meters Input */}
           <div className="space-y-2">
@@ -1610,22 +1545,7 @@ export default function RoomVisualizer() {
             />
           </div>
 
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-foreground">{t.priceBreakdown}</h3>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowPriceListModal(true)}
-                className="text-xs"
-              >
-                {t.viewAllPrices || "📋 View All Prices"}
-              </Button>
-              <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-                {t.liveUpdate}
-              </div>
-            </div>
-          </div>
+
 
           {/* Current Price */}
           <div className={`bg-gradient-to-r from-amber-500/10 to-amber-600/10 border border-amber-500/20 rounded-lg p-3 transition-all duration-300 ${

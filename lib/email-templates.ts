@@ -274,14 +274,14 @@ function generateConfigRow(label: string, value: string | undefined, isFirst: bo
   `
 }
 
-// Helper function to generate styled configuration cards (like site buttons)
+// Helper function to generate styled configuration cards (shadcn-inspired)
 function generateStyledConfigCard(label: string, value: string | undefined): string {
   if (!value) return ''
   
   return `
-    <div style="display: inline-block; background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin: 4px 8px 4px 0; box-shadow: 0 2px 4px rgba(243, 156, 18, 0.3); border: 2px solid #f39c12;">
-      <span style="color: #fff3cd; font-size: 12px; margin-right: 6px;">${label}:</span>
-      <span style="color: white;">${value}</span>
+    <div style="display: inline-block; background: #000000; color: white; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; margin: 4px 6px 4px 0; border: 1px solid #000000;">
+      <span style="color: #a1a1aa; font-size: 11px; margin-right: 6px;">${label}:</span>
+      <span style="color: #ffffff;">${value}</span>
     </div>
   `
 }
@@ -319,19 +319,19 @@ export function generateOrderEmail(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${t.title}</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f5;">
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #fafafa;">
   <table role="presentation" style="width: 100%; border-collapse: collapse;">
     <tr>
       <td align="center" style="padding: 40px 20px;">
-        <table role="presentation" style="max-width: 650px; width: 100%; border-collapse: collapse; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-radius: 12px; overflow: hidden;">
+        <table role="presentation" style="max-width: 650px; width: 100%; border-collapse: collapse; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb;">
           
           <!-- Header -->
           <tr>
-            <td style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); padding: 40px 30px; text-align: center;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">
+            <td style="background: #000000; padding: 32px 30px; text-align: center; border-bottom: 1px solid #e5e7eb;">
+              <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600; letter-spacing: -0.025em;">
                 ${t.title}
               </h1>
-              <p style="margin: 12px 0 0 0; color: #ecf0f1; font-size: 15px; font-weight: 500;">
+              <p style="margin: 8px 0 0 0; color: #a1a1aa; font-size: 14px; font-weight: 400;">
                 ${t.subtitle}
               </p>
             </td>
@@ -339,14 +339,14 @@ export function generateOrderEmail(
 
           <!-- Alert Box -->
           <tr>
-            <td style="padding: 30px;">
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fff8e1; border-left: 5px solid #ffa726; border-radius: 6px;">
+            <td style="padding: 24px;">
+              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #fafafa; border: 1px solid #e5e7eb; border-radius: 6px;">
                 <tr>
-                  <td style="padding: 20px;">
-                    <p style="margin: 0 0 8px 0; font-size: 17px; font-weight: 700; color: #e65100;">
-                      ⚡ ${t.actionRequired}
+                  <td style="padding: 16px;">
+                    <p style="margin: 0 0 6px 0; font-size: 14px; font-weight: 600; color: #000000;">
+                      ${t.actionRequired}
                     </p>
-                    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5d4037;">
+                    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52525b;">
                       ${t.newOrder}
                     </p>
                   </td>
@@ -357,26 +357,26 @@ export function generateOrderEmail(
 
           <!-- Order Info -->
           <tr>
-            <td style="padding: 0 30px 30px 30px;">
-              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #e3f2fd; border-radius: 6px; border: 1px solid #90caf9;">
+            <td style="padding: 0 24px 24px 24px;">
+              <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #ffffff; border-radius: 6px; border: 1px solid #e5e7eb;">
                 <tr>
-                  <td style="padding: 20px;">
-                    <p style="margin: 0 0 10px 0; font-size: 14px; color: #1565c0;">
-                      <strong>${t.orderNumber}:</strong>
-                      <span style="font-family: 'Courier New', monospace; font-size: 16px; font-weight: 700; color: #0d47a1; margin-left: 8px;">${orderNumber}</span>
+                  <td style="padding: 16px;">
+                    <p style="margin: 0 0 8px 0; font-size: 13px; color: #71717a;">
+                      <strong style="color: #000000;">${t.orderNumber}:</strong>
+                      <span style="font-family: 'Courier New', monospace; font-size: 14px; font-weight: 600; color: #000000; margin-left: 8px;">${orderNumber}</span>
                     </p>
-                    <p style="margin: 0 0 10px 0; font-size: 14px; color: #1565c0;">
-                      <strong>${t.timestamp}:</strong>
+                    <p style="margin: 0 0 8px 0; font-size: 13px; color: #71717a;">
+                      <strong style="color: #000000;">${t.timestamp}:</strong>
                       <span style="margin-left: 8px;">${timestamp}</span>
                     </p>
-                    <p style="margin: 0; font-size: 14px; color: #1565c0;">
-                      <strong>${t.language}:</strong>
-                      <span style="margin-left: 8px;">${language === "en" ? "English 🇬🇧" : "Français 🇫🇷"}</span>
+                    <p style="margin: 0; font-size: 13px; color: #71717a;">
+                      <strong style="color: #000000;">${t.language}:</strong>
+                      <span style="margin-left: 8px;">${language === "en" ? "English" : "Français"}</span>
                     </p>
                     ${customerEmail ? `
-                    <p style="margin: 10px 0 0 0; font-size: 14px; color: #1565c0;">
-                      <strong>Customer Email:</strong>
-                      <a href="mailto:${customerEmail}" style="margin-left: 8px; color: #1976d2; text-decoration: none;">${customerEmail}</a>
+                    <p style="margin: 8px 0 0 0; font-size: 13px; color: #71717a;">
+                      <strong style="color: #000000;">Customer Email:</strong>
+                      <a href="mailto:${customerEmail}" style="margin-left: 8px; color: #000000; text-decoration: underline;">${customerEmail}</a>
                     </p>
                     ` : ''}
                   </td>
