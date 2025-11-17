@@ -562,6 +562,63 @@ export default function RoomVisualizer() {
 
   // Apply a texture (image URL or filename) to the currently selected mesh
   // options: rotation (radians), repeat: [x,y]
+  // Map pattern names to texture files
+  const getPatternTexture = (pattern: string | null): string | null => {
+    if (!pattern) return null
+    
+    // Map patterns to available texture files
+    const patternTextureMap: Record<string, string> = {
+      "Straight Plank": "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB.jpeg",
+      "Herringbone": "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_1.jpeg", 
+      "Chevron": "texture;jsessionid=3704EBDB97A7B261731752C6C54F3ACB_2.jpeg"
+    }
+    
+    return patternTextureMap[pattern] || null
+  }
+
+  // Apply a pattern texture to a mesh
+  const applyPatternTexture = (meshInfo: MeshInfo, textureFile: string) => {
+    if (!meshInfo || !meshInfo.mesh.material) return
+
+    const material = meshInfo.mesh.material
+    const textureUrl = `/textures/${encodeURIComponent(textureFile)}`
+    
+    console.log("[v0] Loading texture from:", textureUrl)
+    
+    // Load texture using Three.js TextureLoader
+    const textureLoader = new THREE.TextureLoader()
+    textureLoader.load(
+      textureUrl,
+      (texture) => {
+        // Configure texture for flooring
+        texture.wrapS = THREE.RepeatWrapping
+        texture.wrapT = THREE.RepeatWrapping
+        texture.repeat.set(4, 4) // Adjust repeat pattern as needed
+        
+        // Apply texture to material
+        if (Array.isArray(material)) {
+          material.forEach((mat) => {
+            if (mat && 'map' in mat) {
+              mat.map = texture
+              mat.needsUpdate = true
+            }
+          })
+        } else if (material && 'map' in material) {
+          material.map = texture
+          material.needsUpdate = true
+        }
+        
+        console.log("[v0] Texture applied successfully:", textureFile)
+      },
+      (progress) => {
+        console.log("[v0] Texture loading progress:", (progress.loaded / progress.total) * 100, '%')
+      },
+      (error) => {
+        console.error("[v0] Failed to load texture:", error)
+      }
+    )
+  }
+
   // Apply flooring configuration to the 3D model
   const applyFlooringConfiguration = (config: any) => {
     if (!config) return
@@ -574,6 +631,16 @@ export default function RoomVisualizer() {
     }
 
     console.log("[v0] Applying flooring configuration:", config)
+
+    // Handle pattern texture application
+    if (config.pattern) {
+      const textureFile = getPatternTexture(config.pattern)
+      if (textureFile) {
+        applyPatternTexture(meshInfo, textureFile)
+        setSelectedTexture(textureFile)
+        console.log("[v0] Applied pattern texture:", config.pattern, "->", textureFile)
+      }
+    }
 
     // Map finish and finishVariant to color
     let colorHex = "#DEB887" // Default oak color
@@ -619,10 +686,10 @@ export default function RoomVisualizer() {
       }
     }
 
-    // Apply color
+    // Apply color (this will blend with the texture)
     applyColorToSelectedMesh(colorHex)
 
-    console.log("[v0] Applied flooring config - Color:", colorHex)
+    console.log("[v0] Applied flooring config - Pattern:", config.pattern, "Color:", colorHex)
   }
 
   // Calculate price based on selections
