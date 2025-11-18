@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Canvas, useThree, useFrame } from "@react-three/fiber"
-import { OrbitControls, useGLTF, Environment, Center, Bounds } from "@react-three/drei"
+import { OrbitControls, Center, Bounds } from "@react-three/drei"
 import priceList from "@/price-list.json"
 import {
   Camera,
@@ -38,10 +38,11 @@ import { ContactModal } from "@/components/contact-modal"
 import { ColorPreviewTooltip } from "@/components/color-preview-tooltip"
 import FlooringConfigurator from "@/components/flooring-configurator"
 import * as THREE from "three"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 
-// Preload models for faster loading
-useGLTF.preload("/models/Simple Modern Living Room.glb")
-useGLTF.preload("/models/White Modern Living Room.glb")
+// Preload models for faster loading (commented out since using custom loader)
+// useGLTF.preload("/models/Simple Modern Living Room.glb")
+// useGLTF.preload("/models/White Modern Living Room.glb")
 
 type FlooringOption = {
   id: string
@@ -171,10 +172,71 @@ function Model({
   hiddenMeshes: Set<string>
   onLoadComplete?: () => void
 }) {
-  const { scene } = useGLTF(url)
+  const [scene, setScene] = useState<THREE.Group | null>(null)
   const [meshesExtracted, setMeshesExtracted] = useState(false)
 
   useEffect(() => {
+    const loader = new GLTFLoader()
+    
+    // Custom texture loading with error handling
+    loader.load(
+      url,
+      (gltf) => {
+        // Traverse and handle materials with failed textures
+        gltf.scene.traverse((object) => {
+          if ((object as THREE.Mesh).isMesh) {
+            const mesh = object as THREE.Mesh
+            const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+            
+            materials.forEach((material) => {
+              if (material) {
+                // Ensure all materials have proper lighting properties
+                if ('color' in material && !material.color) {
+                  material.color = new THREE.Color(0x8B4513) // Brown color for wood
+                }
+                
+                // Set default material properties for proper lighting
+                if ('metalness' in material) {
+                  material.metalness = material.metalness ?? 0.0
+                }
+                if ('roughness' in material) {
+                  material.roughness = material.roughness ?? 0.8
+                }
+                
+                // Only handle failed textures (blob URLs)
+                if ('map' in material && material.map) {
+                  // Check if texture failed to load (blob URL that doesn't exist)
+                  if (material.map.image && material.map.image.src && material.map.image.src.startsWith('blob:')) {
+                    // Replace with a default material
+                    material.map = null
+                    material.color = new THREE.Color(0x8B4513) // Brown color for wood
+                  }
+                }
+                
+                // Ensure material updates
+                material.needsUpdate = true
+              }
+            })
+          }
+        })
+        
+        setScene(gltf.scene)
+      },
+      (progress) => {
+        console.log('Loading progress:', (progress.loaded / progress.total) * 100 + '%')
+      },
+      (error) => {
+        console.error('Error loading GLTF:', error)
+        // Create a fallback scene
+        const fallbackScene = new THREE.Group()
+        setScene(fallbackScene)
+      }
+    )
+  }, [url])
+
+  useEffect(() => {
+    if (!scene) return
+    
     const extractedMeshes: MeshInfo[] = []
     scene.traverse((object) => {
       if ((object as THREE.Mesh).isMesh) {
@@ -207,6 +269,8 @@ function Model({
   }, [scene, onMeshesExtracted, meshesExtracted, onLoadComplete])
 
   useEffect(() => {
+    if (!scene) return
+    
     scene.traverse((object) => {
       if ((object as THREE.Mesh).isMesh) {
         const mesh = object as THREE.Mesh
@@ -218,6 +282,8 @@ function Model({
       }
     })
   }, [scene, hiddenMeshes])
+
+  if (!scene) return null
 
   return (
     <primitive
@@ -465,14 +531,14 @@ export default function RoomVisualizer() {
 
   // Color options with labels and preview images (only valid images)
   const COLOR_OPTIONS = [
-    { id: "#FFFFFF", nameKey: "white", bestseller: true, imageUrl: "/images/materials/egger-weiss.jpg" },
+    { id: "#FFFFFF", nameKey: "white", bestseller: false, imageUrl: "/images/materials/egger-weiss.jpg" },
     { id: "#F5F5DC", nameKey: "alpineWhite", bestseller: false, imageUrl: "/images/materials/egger-alpinweiss.jpg" },
     { id: "#5A5A5A", nameKey: "multiplexGrey", bestseller: false, imageUrl: "/images/materials/multiplex-dekorgrau.jpg" },
     { id: "#2F4F4F", nameKey: "basaltGrey", bestseller: false, imageUrl: "/images/materials/egger-anthrazit.jpg" },
     { id: "#F5DEB3", nameKey: "sandBeige", bestseller: false, imageUrl: "/images/materials/egger-sandbeige.jpg" },
     { id: "#800020", nameKey: "burgundyRed", bestseller: false, imageUrl: "/images/materials/egger-burgundrot.jpg" },
-    { id: "#DEB887", nameKey: "oak", bestseller: true, imageUrl: "/images/materials/egger-eiche.jpg" },
-    { id: "#654321", nameKey: "walnut", bestseller: true, imageUrl: "/images/materials/egger-nussbaum.jpg" },
+    { id: "#DEB887", nameKey: "oak", bestseller: false, imageUrl: "/images/materials/egger-eiche.jpg" },
+    { id: "#654321", nameKey: "walnut", bestseller: false, imageUrl: "/images/materials/egger-nussbaum.jpg" },
   ]
 
   const randomizeFloorAppearance = () => {
@@ -1552,7 +1618,7 @@ export default function RoomVisualizer() {
 
             <Suspense fallback={null}>
               {modelUrl && (
-                <Bounds fit clip margin={1.2}>
+                <Bounds fit clip margin={4.0}>
                   <AnimatedModelWrapper isPanelOpen={mobileTab !== null}>
                     <Center>
                       <Model
@@ -1567,8 +1633,22 @@ export default function RoomVisualizer() {
                   </AnimatedModelWrapper>
                 </Bounds>
               )}
-              {/* Use Environment without forcing a bright background; this keeps subtle IBL */}
-              <Environment preset="studio" background={false} />
+              {/* Use Environment without external dependencies to avoid CORS issues */}
+              {/* <Environment preset="studio" background={false} /> */}
+              
+              {/* Add basic lighting since Environment is disabled */}
+              <ambientLight intensity={0.4} />
+              <directionalLight 
+                position={[10, 10, 5]} 
+                intensity={1.0} 
+                castShadow 
+                shadow-mapSize-width={2048}
+                shadow-mapSize-height={2048}
+              />
+              <directionalLight 
+                position={[-10, 10, -5]} 
+                intensity={0.5} 
+              />
             </Suspense>
 
             <CameraConstraints minY={0.5} controlsRef={orbitControlsRef} />

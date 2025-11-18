@@ -72,10 +72,10 @@ export function calculateBasePrice(config: FlooringConfig): number {
   if (finish === "raw" || finish === "unfinished") {
     finishKey = "brut_16mm"
   } else if (finish === "varnished") {
-    if (fv.includes("natural")) finishKey = "vernis_mat_natural"
-    else finishKey = "vernis_colored"
+    if (fv.includes("natural")) finishKey = "varnish_transparent"
+    else finishKey = "varnish_colored"
   } else if (finish === "oiled") {
-    if (fv.includes("natural")) finishKey = "oil_mat_natural"
+    if (fv.includes("natural")) finishKey = "oil_transparent"
     else finishKey = "oil_colored"
   }
 

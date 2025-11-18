@@ -66,7 +66,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 
 	// If inline and onApply is provided, propagate changes immediately so the 3D view updates
 	React.useEffect(() => {
-		if (inline && onApply) {
+		if (inline && onApply && mode) {
 			const result = {
 				mode,
 				pattern,
