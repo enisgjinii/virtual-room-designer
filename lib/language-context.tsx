@@ -13,7 +13,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 // Detect user's preferred language based on browser settings and location
 function detectUserLanguage(): Language {
-  if (typeof window === "undefined") return "en"
+  if (typeof window === "undefined") return "fr"
   
   // Check localStorage first
   const stored = localStorage.getItem("preferred-language")
@@ -22,23 +22,23 @@ function detectUserLanguage(): Language {
   // Check browser language
   const browserLang = navigator.language.toLowerCase()
   
-  // French-speaking regions
+  // English-speaking regions
   if (
-    browserLang.startsWith("fr") || // French
-    browserLang === "fr-fr" || // France
-    browserLang === "fr-ca" || // Canada (French)
-    browserLang === "fr-be" || // Belgium (French)
-    browserLang === "fr-ch" // Switzerland (French)
+    browserLang.startsWith("en") || // English
+    browserLang === "en-us" || // United States
+    browserLang === "en-gb" || // United Kingdom
+    browserLang === "en-ca" || // Canada (English)
+    browserLang === "en-au" // Australia
   ) {
-    return "fr"
+    return "en"
   }
   
-  // Default to English for all other regions
-  return "en"
+  // Default to French for all other regions
+  return "fr"
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en")
+  const [language, setLanguage] = useState<Language>("fr")
   const [isInitialized, setIsInitialized] = useState(false)
 
   useEffect(() => {

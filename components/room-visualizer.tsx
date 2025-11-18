@@ -531,14 +531,6 @@ export default function RoomVisualizer() {
 
   // Color options with labels and preview images (only valid images)
   const COLOR_OPTIONS = [
-    { id: "#FFFFFF", nameKey: "white", bestseller: false, imageUrl: "/images/materials/egger-weiss.jpg" },
-    { id: "#F5F5DC", nameKey: "alpineWhite", bestseller: false, imageUrl: "/images/materials/egger-alpinweiss.jpg" },
-    { id: "#5A5A5A", nameKey: "multiplexGrey", bestseller: false, imageUrl: "/images/materials/multiplex-dekorgrau.jpg" },
-    { id: "#2F4F4F", nameKey: "basaltGrey", bestseller: false, imageUrl: "/images/materials/egger-anthrazit.jpg" },
-    { id: "#F5DEB3", nameKey: "sandBeige", bestseller: false, imageUrl: "/images/materials/egger-sandbeige.jpg" },
-    { id: "#800020", nameKey: "burgundyRed", bestseller: false, imageUrl: "/images/materials/egger-burgundrot.jpg" },
-    { id: "#DEB887", nameKey: "oak", bestseller: false, imageUrl: "/images/materials/egger-eiche.jpg" },
-    { id: "#654321", nameKey: "walnut", bestseller: false, imageUrl: "/images/materials/egger-nussbaum.jpg" },
   ]
 
   const randomizeFloorAppearance = () => {
