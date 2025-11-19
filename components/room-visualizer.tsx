@@ -902,8 +902,9 @@ export default function RoomVisualizer() {
 
     const finalPricePerM2 = Math.round((base + brushingExtra + bevelExtra) * 100) / 100
 
-    // Calculate VAT-inclusive price (divide by 1.2 for 20% VAT)
-    const vatInclusivePricePerM2 = Math.round((finalPricePerM2 / 1.2) * 100) / 100
+    // VAT calculation: multiply by 1.2 to include 20% VAT
+    const VAT_RATE = 0.2
+    const vatInclusivePricePerM2 = Math.round((finalPricePerM2 * (1 + VAT_RATE)) * 100) / 100
     const totalPrice = Math.round(vatInclusivePricePerM2 * (squareMeters ? parseFloat(squareMeters) : 0) * 100) / 100
 
     return {
@@ -1925,13 +1926,7 @@ export default function RoomVisualizer() {
                     <div className="text-muted-foreground">{t.priceBeforeVat}</div>
                     <div className="font-medium">{breakdown.finalPricePerM2 === 0 ? '0.00 €' : `${breakdown.finalPricePerM2.toLocaleString()} €`}</div>
                   </div>
-                  {/* VAT calculation */}
-                  <div className="flex items-center justify-between">
-                    <div className="text-muted-foreground">{t.vatCalculation}</div>
-                    <div className="font-medium text-sm">
-                      {breakdown.finalPricePerM2 === 0 ? '—' : `${breakdown.finalPricePerM2.toFixed(2)} ÷ 1.2 = ${breakdown.vatInclusivePricePerM2.toFixed(2)} €`}
-                    </div>
-                  </div>
+                  {/* VAT calculation UI removed at user request (calculations still happen in code) */}
                   {/* Price with VAT */}
                   <div className="flex items-center justify-between border-t border-border pt-1">
                     <div className="text-muted-foreground">{t.priceWithVat}</div>
