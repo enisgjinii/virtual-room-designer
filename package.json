@@ -6,6 +6,9 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
+    "generate:thumbnails": "node scripts/generate-thumbnails.js",
+    "generate:blur": "node scripts/generate-blur-placeholders.js",
+    "generate:images": "pnpm generate:thumbnails && pnpm generate:blur",
     "start": "next start"
   },
   "dependencies": {
@@ -75,6 +78,7 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "sharp": "^0.34.3",
     "@tailwindcss/postcss": "^4.1.9",
     "@types/node": "^22",
     "@types/react": "^19",

@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import Image from 'next/image'
+import { blurFor } from '@/lib/blur-utils'
 import { Card } from "@/components/ui/card"
 import { useLanguage } from "@/lib/language-context"
 
@@ -30,11 +32,15 @@ export function ColorPreviewTooltip({ colorName, imageUrl, children }: ColorPrev
             {/* Image */}
             <div className="relative w-40 aspect-square bg-muted">
               {!imageError ? (
-                <img
+                <Image
                   src={imageUrl}
                   alt={colorName}
                   className="w-full h-full object-cover"
                   onError={() => setImageError(true)}
+                  width={160}
+                  height={160}
+                  placeholder={blurFor(imageUrl) ? 'blur' : undefined}
+                  blurDataURL={blurFor(imageUrl)}
                   loading="lazy"
                 />
               ) : (

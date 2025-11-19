@@ -446,6 +446,34 @@ export default function RoomVisualizer() {
   // Price change animation state
   const [priceChanged, setPriceChanged] = useState(false)
 
+  // Preload helper - use this to warm cache for key sidebar thumbnails
+  const preloadImages = (urls: string[]) => {
+    if (!urls || urls.length === 0) return
+    try {
+      urls.forEach((u) => {
+        const img = new Image()
+        img.src = u
+      })
+    } catch (e) {
+      // ignore errors
+    }
+  }
+
+  useEffect(() => {
+    if (!showMaterials) return
+    const critical = [
+      '/images/materials/parquet-massif.jpg',
+      '/images/materials/contrecolles.jpg',
+      '/images/materials/125-DSC07025.jpg',
+      '/images/materials/238-DSC06805.jpg',
+      '/images/materials/brut.png',
+      '/images/materials/vernis.png',
+      '/images/materials/huile.png',
+    ]
+    const id = setTimeout(() => preloadImages(critical), 150)
+    return () => clearTimeout(id)
+  }, [showMaterials])
+
   useEffect(() => {
     try {
       if (rendererRef.current) {

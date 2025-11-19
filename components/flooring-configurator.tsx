@@ -2,7 +2,10 @@
 "use client"
 
 import React, { useState } from "react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import blurDataMap from '@/lib/blur-data.json'
+import { blurFor } from '@/lib/blur-utils'
 import PriceBadge from "@/components/price-badge"
 import { FlooringConfig } from "@/lib/price-calculator"
 
@@ -172,6 +175,9 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 		setBrushing(null)
 	}
 
+	// Helper: return blurData for a public image path if available
+	const getBlur = (src?: string) => blurFor(src)
+
 	function apply() {
 		const result = { mode, pattern, dimensions, knotCategory, finish, finishVariant, bevel, brushing }
 		onApply?.(result)
@@ -198,14 +204,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 							}`}
 						>
 							<div className="aspect-[4/3] mb-1.5 rounded overflow-hidden">
-								<img
-									src="/images/materials/parquet-massif.jpg"
-									alt="Solid"
-									className="w-full h-full object-cover"
-									width={160}
-									height={120}
-									loading="eager"
-								/>
+								<Image src="/images/materials/parquet-massif.jpg" alt="Solid" width={160} height={120} className="w-full h-full object-cover" priority placeholder={blurDataMap['/images/materials/parquet-massif.jpg'] ? 'blur' : undefined} blurDataURL={blurDataMap['/images/materials/parquet-massif.jpg']} />
 							</div>
 							<div className="text-center">
 								<div className={`text-xs font-semibold ${
@@ -226,14 +225,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 							}`}
 						>
 							<div className="aspect-[4/3] mb-1.5 rounded overflow-hidden">
-								<img
-									src="/images/materials/contrecolles.jpg"
-									alt="Engineering"
-									className="w-full h-full object-cover"
-									width={160}
-									height={120}
-									loading="eager"
-								/>
+								<Image src="/images/materials/contrecolles.jpg" alt="Engineering" width={160} height={120} className="w-full h-full object-cover" priority placeholder={blurDataMap['/images/materials/contrecolles.jpg'] ? 'blur' : undefined} blurDataURL={blurDataMap['/images/materials/contrecolles.jpg']} />
 							</div>
 							<div className="text-center">
 								<div className={`text-xs font-semibold ${
@@ -285,10 +277,14 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										>
 											{patternImage && (
 												<div className="aspect-square mb-1 rounded overflow-hidden">
-													<img
+													<Image
 														src={patternImage}
 														alt={p}
+														width={120}
+														height={120}
 														className="w-full h-full object-cover"
+														placeholder={getBlur(patternImage) ? 'blur' : undefined}
+														blurDataURL={getBlur(patternImage)}
 														loading="lazy"
 													/>
 												</div>
@@ -595,7 +591,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										>
 											{k.imageUrl && (
 												<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20"> 
-													<img src={encodeURI(k.imageUrl)} alt={k.label} className="w-full h-full object-cover" loading="lazy" />
+													<Image src={encodeURI(k.imageUrl)} alt={k.label} width={160} height={200} className="w-full h-full object-cover" placeholder={getBlur(k.imageUrl) ? 'blur' : undefined} blurDataURL={getBlur(k.imageUrl)} loading="lazy" />
 												</div>
 											)}
 											<div className="text-[9px] font-semibold truncate text-center w-full">{k.label.replace(' Knots', '')}</div>
@@ -625,7 +621,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 											>
 												{f.imageUrl && (
 													<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20">
-														<img src={encodeURI(f.imageUrl)} alt={f.label} className="w-full h-full object-cover" loading="lazy" />
+														<Image src={encodeURI(f.imageUrl)} alt={f.label} width={160} height={200} className="w-full h-full object-cover" placeholder={getBlur(f.imageUrl) ? 'blur' : undefined} blurDataURL={getBlur(f.imageUrl)} loading="lazy" />
 													</div>
 												)}
 												<div className="text-[9px] font-semibold truncate text-center w-full">{f.label.split(' ')[0]}</div>
@@ -678,7 +674,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 												showExtra={true}
 											/>
 											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-												<img src={encodeURI(`/images/materials/${b.id === '4v' ? 'Capture d’écran 2025-11-13 à 00.50.42.png' : 'Capture d’écran 2025-11-13 à 00.50.34 (1).png'}`)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+												<Image src={encodeURI(`/images/materials/${b.id === '4v' ? 'Capture d’écran 2025-11-13 à 00.50.42.png' : 'Capture d’écran 2025-11-13 à 00.50.34 (1).png'}`)} alt={b.label} width={80} height={112} className="w-full h-full object-cover" placeholder={getBlur(`/images/materials/${b.id === '4v' ? 'Capture d’écran 2025-11-13 à 00.50.42.png' : 'Capture d’écran 2025-11-13 à 00.50.34 (1).png'}`) ? 'blur' : undefined} blurDataURL={getBlur(`/images/materials/${b.id === '4v' ? 'Capture d’écran 2025-11-13 à 00.50.42.png' : 'Capture d’écran 2025-11-13 à 00.50.34 (1).png'}`)} loading={bevel === b.id ? undefined : 'lazy'} priority={bevel === b.id} />
 											</div>
 											<div className="text-[11px] truncate text-center">{b.label}</div>
 										</button>
@@ -704,7 +700,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 													: 'bg-background border-border hover:border-amber-500/50'
 											}`}>
 											<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20">
-												<img src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} className="w-full h-full object-cover" loading="lazy" />
+												<Image src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} width={120} height={160} className="w-full h-full object-cover" placeholder={getBlur(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`) ? 'blur' : undefined} blurDataURL={getBlur(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} loading="lazy" />
 											</div>
 											<div className="text-[9px] font-semibold truncate text-center w-full">{b.label.replace(' brushed', '')}</div>
 										</button>
@@ -838,7 +834,7 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 												<div key={b.id}>
 													<Button onClick={() => setBevel(b.id)} variant={bevel === b.id ? 'default' : 'ghost'} size="sm" className="flex flex-col items-center gap-2 p-3 rounded-xl w-full">
 														<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
-															<img src={encodeURI(b.src)} alt={b.label} className="w-full h-full object-cover" loading="lazy" decoding="async" width={80} height={112} />
+															<Image src={encodeURI(b.src)} alt={b.label} width={80} height={112} className="w-full h-full object-cover" placeholder={getBlur(b.src) ? 'blur' : undefined} blurDataURL={getBlur(b.src)} loading="lazy" />
 														</div>
 														<div className="text-[11px] truncate text-center mt-1">{b.label}</div>
 													</Button>
