@@ -694,15 +694,21 @@ export default function FlooringConfigurator({ onClose, onApply, inline = false 
 										<button
 											key={b.id}
 											onClick={() => setBrushing(b.id)}
-											className={`flex flex-col items-center gap-1 p-1.5 rounded-lg transition-all duration-300 text-xs font-medium w-full relative active:scale-95 border-2 ${
+											className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 text-xs font-medium w-full relative hover:scale-105 active:scale-95 ${
 												brushing === b.id
-													? 'bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md'
-													: 'bg-background border-border hover:border-amber-500/50'
+													? 'bg-amber-500/10 border-2 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md scale-105'
+													: 'bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:shadow-lg'
 											}`}>
-											<div className="w-full aspect-[3/4] rounded overflow-hidden bg-muted/20">
-												<Image src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} width={120} height={160} className="w-full h-full object-cover" placeholder={getBlur(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`) ? 'blur' : undefined} blurDataURL={getBlur(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} loading="lazy" />
+											<PriceBadge 
+												optionType="brushing" 
+												optionValue={b.id} 
+												baseConfig={{ mode, pattern, dimensions, knotCategory, finish, finishVariant, bevel, brushing: b.id }} 
+												showExtra={true}
+											/>
+											<div className={`w-16 h-24 sm:w-20 sm:h-28 rounded-md overflow-hidden bg-muted/20`}>
+												<Image src={encodeURI(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} alt={b.label} width={80} height={112} className="w-full h-full object-cover" placeholder={getBlur(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`) ? 'blur' : undefined} blurDataURL={getBlur(`/images/materials/${b.id === 'brushed' ? 'brushed.png' : 'no-brushing.png'}`)} loading={brushing === b.id ? undefined : 'lazy'} priority={brushing === b.id} />
 											</div>
-											<div className="text-[9px] font-semibold truncate text-center w-full">{b.label.replace(' brushed', '')}</div>
+											<div className="text-[11px] truncate text-center">{b.label}</div>
 										</button>
 									))}
 								</div>
