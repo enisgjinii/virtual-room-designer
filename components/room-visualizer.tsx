@@ -1475,33 +1475,6 @@ export default function RoomVisualizer() {
                   })}
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-amber-500" />
-                  <h4 className="text-sm font-semibold text-foreground">{t.materials}</h4>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {MATERIALS.map((material) => {
-                    const isSelected = selectedMaterial === material.id
-                    const Icon = material.icon
-                    return (
-                      <button
-                        key={material.id}
-                        onClick={() => setSelectedMaterial(material.id)}
-                        className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 transition-all text-xs font-medium ${
-                          isSelected
-                            ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md scale-105"
-                            : "bg-background border-border hover:border-amber-500/50 hover:bg-muted/50 hover:scale-105"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 flex-shrink-0" />
-                        <span className="truncate">{String(t[material.nameKey as keyof typeof t])}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
             </>
           )}
 
