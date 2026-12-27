@@ -227,3 +227,16 @@ This project is built with [v0.app](https://v0.app) and deployed on Vercel.
 ---
 
 **Status**: ✅ Production Ready | **Version**: 1.0.0 | **Last Updated**: November 2025
+
+---
+
+## Author & maintainer
+
+**Enis Gjini** — Full-Stack Engineer & founder of [ANEN Builds](https://anenbuilds.com)  
+Kosovo · Available worldwide
+
+I build software for products that don't fit into templates — real-time 3D configurators, custom commerce platforms, business software and AI-powered tools — from the first interface to the infrastructure behind it.
+
+**Virtual Room Designer** is part of my project portfolio. It is built with Next.js, Expo, React, Three.js, Tailwind, TypeScript. See [AUTHOR.md](AUTHOR.md) for my full profile.
+
+[GitHub](https://github.com/enisgjinii) · [Portfolio](https://enis-gjini.framer.website/) · [ANEN Builds](https://anenbuilds.com) · [LinkedIn](https://linkedin.com/in/enisgjinii) · [hello@enis.dev](mailto:hello@enis.dev)
